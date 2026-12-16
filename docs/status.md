@@ -89,7 +89,7 @@
 * [x] macOS `.listStyle(.sidebar)` と `AppKitBridge`
 * [x] iPadOS `.listStyle(.insetGrouped)` と `iPadOptimizations` (定数)
 * [x] `en` / `ja` / `Base` の `Localizable.strings`
-* [x] `SampleApp` (macOS) と XcodeGen `project.yml` (Periphery スキーム)
+* [x] `SampleApp` (macOS) と XcodeGen `project.yml` (Periphery スキーム、`defaultConfig: Release`)
 
 ### CI、ユニットテスト `{@status:s-ci-status-quality-unit}`
 
@@ -100,6 +100,7 @@
 * [x] `SourceItemTests` / `SelectionManagerTests` / `SourceListServiceTests`
 * [x] `npm run lint:docs`
 * [x] `npm run lint:swift` (SwiftLint / SwiftFormat / Periphery)
+* [x] `npm run build:release` / `scripts/build-release.sh` — Release Framework → `build/DerivedData` ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.1)
 * [x] Codecov 送信 (macOS / iOS、`fail_ci_if_error: false` は iOS 側)
 
 ### ドラッグ & ドロップ `{@status:s-status-dnd}`
@@ -225,6 +226,7 @@
 | 行カバレッジ70% ゲート | `npm run test:coverage` / `./scripts/check-coverage.sh` |
 | CI | GitHub Actions `Swift Test`、`Lint Docs` |
 | Swift 品質 | `npm run lint:swift` |
+| Release Framework (XcodeGen) | `npm run build:release` / `./scripts/build-release.sh` |
 | ドキュメント | `npm run lint:docs` |
 | DocC (HTML) | `npm run docs:docc` / `./scripts/build-docc.sh` |
 

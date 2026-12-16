@@ -82,7 +82,7 @@ Add the following to your `Package.swift` file.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/stein2nd/s2j-source-list.git", from: "2.0.27")
+    .package(url: "https://github.com/stein2nd/s2j-source-list.git", from: "2.0.28")
 ]
 ```
 
@@ -368,8 +368,10 @@ Quality Check (Guidelines Before Committing):
 品質チェック (コミット前の目安):
 
 ```zsh
-npm run lint:swift   # SwiftLint + SwiftFormat + Periphery (xcodegen 含む)
+npm run lint:swift   # SwiftLint + SwiftFormat + Periphery (including xcodegen)
 npm run lint:docs    # README / CHANGELOG / docs
+npm run build:release        # Release Framework in build/DerivedData
+npm run build:release:clean  # Before doing the above, delete `build/DerivedData`
 ```
 
 <!-- 

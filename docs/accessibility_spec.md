@@ -7,7 +7,7 @@
 ## 2. 現状 `{@accessibility:s2}`
 
 * `SourceRowView` — `accessibilityLabel` / `accessibilityValue` / `accessibilityHint` / `accessibilityIdentifier`、選択トレイト。
-* グループ行はラベルにローカライズ済み「グループ」を付与。
+* 子を持つノードはラベルにローカライズ済み「グループ」を付与。
 * `SidebarView` — リストにフォーカスし、矢印キーで選択移動 (上下) と展開/折りたたみ (左右)。移動ロジックは `SourceListKeyboardNavigation`、表示順は `SourceListOutline`。
 * Dynamic Type — タイトル・検索・インライン編集は `.font(.body)`、バッジは `.caption`。アイコン寸法とインデントは `@ScaledMetric(relativeTo: .body)`。
 * 検索フィールドに `SourceList.Accessibility.Search.Label` を付与。
@@ -16,7 +16,7 @@
 
 | キー | 動作 |
 | --- | --- |
-| ↑ / ↓ | 表示中アウトライン上の **選択可能** 行を前後へ移動 (`SelectionManager.selectItem`) |
+| ↑ / ↓ | 表示中アウトライン上の **選択可能** 行を前後に移動 (`SelectionManager.selectItem`) |
 | ← / → | フォーカス行がグループのとき折りたたみ / 展開 (`toggleExpansion`) |
 
 * インライン編集中はキーハンドラを無視する。

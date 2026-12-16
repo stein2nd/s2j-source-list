@@ -80,15 +80,16 @@ Swift Package 本体 (`Sources/`) に加え、Xcode プロジェクト向けに�
 
 | パス | 役割 |
 | --- | --- |
-| `project.yml` | XcodeGen 定義。`S2JSourceList-macOS` / `S2JSourceList-iOS` フレームワーク、ユニットテスト、**SampleApp** スキーム。テストターゲットは SPM `swift-snapshot-testing` (`SnapshotTesting`) にリンク。最小 OS は macOS **14.6** / iOS **17.6** (`settings.base` 構成)。 |
+| `project.yml` | XcodeGen 定義。`S2JSourceList-macOS` / `S2JSourceList-iOS` フレームワーク、ユニットテスト、**SampleApp** スキーム。`defaultConfig: Release` と `configs` (Debug / Release)。テストターゲットは SPM `swift-snapshot-testing` (`SnapshotTesting`) にリンク。最小 OS は macOS **14.6** / iOS **17.6** (`settings.base` 構成)。 |
 | `SampleApp.swift` | macOS の最小デモアプリ (`NavigationSplitView` + `SidebarView`)。手動での動作確認および Periphery 用ビルドに使用。 |
 | `.periphery.yml` | 未使用コード検出。**SampleApp** スキームを対象 (`lint:periphery`)。 |
 | `Tests/S2JSourceListTests/` | UT、UI フロー、スナップショット。SPM (`Package.swift`) と XcodeGen (`project.yml`) の両方で `SnapshotTesting` にリンク。画像比較は macOS CI のみ。 |
 | `scripts/build-docc.sh` | DocC HTML 生成 ([devx_spec.md](./devx_spec.md))。 |
+| `scripts/build-release.sh` | Release の `S2JSourceList.framework` を `build/DerivedData` に出力 (`npm run build:release`)。[SPEC_CICD.md](./SPEC_CICD.md) §3.8.1。 |
 
 **署名方針 (シミュレーター運用)**: 配布は SPM が正本。`project.yml` に `DEVELOPMENT_TEAM` は書かない。フレームワークとユニットテストは `CODE_SIGN_STYLE: Manual` + `CODE_SIGNING_ALLOWED: NO` + `CODE_SIGN_IDENTITY: ""` でビルド時署名を無効化。iOS ターゲットは `supportedDestinations: [iOS]` と `SDKROOT` / `SUPPORTED_PLATFORMS` を明示し、Xcode の Signing タブが **iOS** 行で表示されるようにする (`CODE_SIGNING_ALLOWED` のみだと macOS ホスト向け表示に紛れることがある)。**Don't Code Sign** 自体は正常。ホストアプリへの組込み時の署名は利用側アプリの責務 ([s2j-about-window](https://github.com/stein2nd/s2j-about-window) の `docs/architecture.md` と同型)。
 
-ローカル品質チェック (`npm run lint:swift` 等)、カバレッジ (`npm run test:coverage`)、DocC (`npm run docs:docc`) は [SPEC_CICD.md](./SPEC_CICD.md)・[ui_test_spec.md](./ui_test_spec.md)・[devx_spec.md](./devx_spec.md) を参照してください。
+ローカル品質チェック (`npm run lint:swift` 等)、Release Framework (`npm run build:release`)、カバレッジ (`npm run test:coverage`)、DocC (`npm run docs:docc`) は [SPEC_CICD.md](./SPEC_CICD.md)・[ui_test_spec.md](./ui_test_spec.md)・[devx_spec.md](./devx_spec.md) を参照してください。
 
 ## 7. 関連ドキュメント `{@architecture:s7}`
 

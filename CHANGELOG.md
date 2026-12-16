@@ -2,6 +2,22 @@
 
 ## unreleased
 
+## 2.0.28 - 2026-12-16
+
+### Added
+
+* `scripts/build-release.sh` — macOS Framework を **Release** で `build/DerivedData` に出力 (Cozy Brew `install-applications.sh --build-only` 同型)
+* `package.json` — `build:release` / `build:release:clean`
+
+### Changed
+
+* `project.yml` — `defaultConfig: Release`、`configs`、`LastUpgradeCheck: 2630` (`xcodegen` 後も command-line builds のデフォルトが Release のまま)
+* `package.json` — バージョン **2.0.28**、`@s2j/docs-linter` **1.0.38→1.0.40**
+* `package-lock.json` — 上記 devDependency 更新
+* `README.md` — 品質チェックに `build:release` を追記、`Package.swift` 依存指定を v2.0.27→ v2.0.28に更新
+* DocC `GettingStarted.md` — 同上
+* 仕様・運用ドキュメント — ローカル Release ビルド (`SPEC_CICD` §3.8.1等)、`project.yml` デフォルト構成、用語統一 (階層は「子を持つ / 子を持たないノード」、`drag_drop_spec` / `search_spec` / `accessibility_spec` / DocC `GettingStarted.md` ほか)
+
 ## 2.0.27 - 2026-11-26
 
 ### Changed
@@ -137,7 +153,7 @@
 
 ### Changed
 
-* `SourceRowView` — `@ScaledMetric`、`.font(.body)`、`accessibilityHint` / `accessibilityIdentifier`、グループ行ラベル
+* `SourceRowView` — `@ScaledMetric`、`.font(.body)`、`accessibilityHint` / `accessibilityIdentifier`、子を持つノードのラベル
 * `docs/status.md` — アクセシビリティ拡張の完了条件 **3/3 (100%)**、全体チェックリスト **35/40≈88%**
 * `docs/SPEC.md` §4.10 / §11.4、`specs.md`、`architecture.md`、`SPEC_STRUCTURE.md` — a11y 実装を同期
 * `README.md` の `Package.swift` 依存指定を v2.0.17→ v2.0.18に更新
@@ -147,7 +163,7 @@
 ### Added
 
 * `SourceListService` — `moveItem(id:to:)`、`SourceListMovePosition`、`itemsMoved` / `SourceListItemMoveEvent` (自己・子孫へのドロップは拒否)
-* `SidebarView` — `allowsDragAndDrop` かつ検索空のとき `.draggable` / `.dropDestination` でツリー内移動 (グループ行は子末尾+展開、葉行は兄弟直後)
+* `SidebarView` — `allowsDragAndDrop` かつ検索空のとき `.draggable` / `.dropDestination` でツリー内移動 (子を持つノードは子末尾+展開、子を持たないノードは兄弟直後)
 * `SourceListDragDrop` — D&D 用 UUID ペイロード (`s2j-source-item:`)
 * `SourceListServiceTests` — 移動・`itemsMoved`・子孫判定のユニットテスト
 

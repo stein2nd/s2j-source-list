@@ -1,6 +1,6 @@
 {
   "name": "s2j-source-list",
-  "version": "2.0.27",
+  "version": "2.0.28",
   "description": "Using SwiftUI, reimplementing the AppKit-based \"PXSourceList\".",
   "type": "module",
   "author": "Koutarou ISHIKAWA",
@@ -40,6 +40,8 @@
     "profile:swift": "xcrun xctrace",
 
     "lint:build": "xcodegen generate && xcodebuild build -project s2j-source-list.xcodeproj -scheme S2JSourceList-macOS -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO",
+    "build:release": "./scripts/build-release.sh",
+    "build:release:clean": "./scripts/build-release.sh --clean",
     "analyze:swift": "xcodegen generate && xcodebuild analyze -project s2j-source-list.xcodeproj -scheme S2JSourceList-macOS -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO",
 
     "test:local": "./scripts/test-local.sh",
@@ -47,7 +49,7 @@
     "test:local:iOSfull": "./scripts/test-local.sh --ios-device \"iPad Pro\" --ios-version \"17.6\" --enable-xcode-project --xcodegen-auto-install"
   },
   "devDependencies": {
-    "@s2j/docs-linter": "^1.0.39"
+    "@s2j/docs-linter": "^1.0.40"
   },
   "allowScripts": {
     "@s2j/docs-linter": true

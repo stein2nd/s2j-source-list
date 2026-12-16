@@ -61,7 +61,7 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 
 **トレードオフ (統合期間):** `test-macos` に統合していた間は、**macOS テストが成功した時点** でリリース・ビルドが走り、iOS テストの成否とは連動しませんでした。
 
-**経過 (v2.0.13〜2.0.25):** ランナー待ち回避のため一時的に `test-ios` を `needs: test-macos` で直列化し、リリース・ビルドを `test-ios` 末尾へ移していました。
+**経過 (v2.0.13〜2.0.25):** ランナー待ち回避のため一時的に `test-ios` を `needs: test-macos` で直列化し、リリース・ビルドを `test-ios` 末尾に移していました。
 
 **現行:** [s2j-about-window](https://github.com/stein2nd/s2j-about-window) と同様、`test-macos` / `test-ios` を **並列**、`swift build -c release` と Artifacts は **`test-macos` のみ** (iOS ジョブはテストのみ)。
 
@@ -370,12 +370,22 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 | `npm run lint:swiftformat` | `.swiftformat` に従うフォーマット検査 |
 | `npm run lint:periphery` | `.periphery.yml` の **SampleApp** スキームで未使用コード検出 |
 | `npm run format:swift` | SwiftFormat で自動整形 |
-| `npm run lint:build` / `analyze:swift` | `S2JSourceList-macOS` スキームのビルド / 静的解析 |
+| `npm run lint:build` / `analyze:swift` | `S2JSourceList-macOS` スキームのビルド / 静的解析 (Xcode デフォルト DerivedData、`CODE_SIGNING_ALLOWED=NO`) |
+| `npm run build:release` | `scripts/build-release.sh` — 同スキームを **Release** で `build/DerivedData` に出力 |
+| `npm run build:release:clean` | 上記の前に `build/DerivedData` を削除 |
 | `npm run test:coverage` | `scripts/check-coverage.sh` — 行カバレッジ70% ゲート ([ui_test_spec.md](./ui_test_spec.md)) |
 | `npm run docs:docc` | `scripts/build-docc.sh` — DocC HTML ([devx_spec.md](./devx_spec.md)) |
 | `npm run lint:docs` / `docs:heading-tags` | Markdown リンター、見出しタグ (`specs.md` 規約) |
 
 設定ファイル: `.swiftlint.yml`、`.swiftformat`、`.swift-version`、`.periphery.yml`。
+
+`project.yml` の `options.defaultConfig: Release` により、`-configuration` 未指定の `xcodebuild` (`lint:build` / `analyze:swift` 等) は **Release** を選びます。DerivedData は Xcode デフォルトです。リポジトリ直下 `build/DerivedData` に Framework を固定出力するのは §3.8.1の `build:release` です。
+
+#### 3.8.1. ローカル Release ビルド (XcodeGen Framework) `{@spec-cicd:s3-8-1}`
+
+SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由の Release Framework をリポジトリ直下 `build/DerivedData` に固定します。タグ前・ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 等) 取り込み前の検証、Acknowledgements 用 checkouts をそろえる運用向けです (詳細は `scripts/build-release.sh` 先頭コメント)。
+
+成果物: `build/DerivedData/Build/Products/Release/S2JSourceList.framework`。`DERIVED_DATA` で導出先を上書きできます。
 
 ### 3.9. CI/CD との整合性 `{@spec-cicd:s3-9}`
 
@@ -396,6 +406,7 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 | `scripts/export-coverage-xml.sh` | `llvm-cov export -format=lcov` で `.build/coverage/coverage.lcov` を生成 (Codecov 用) |
 | `scripts/check-coverage.sh` | `swift test --enable-code-coverage` 後に lcov を集計し、`MIN_COVERAGE` (デフォルト70) 以上か検証 |
 | `scripts/build-docc.sh` | シンボルグラフ生成 + `docc convert` → `.build/docs/S2JSourceList/` |
+| `scripts/build-release.sh` | `npm run build:release` / `build:release:clean` — Release Framework を `build/DerivedData` にビルド (§3.8.1) |
 
 * **npm**: `npm run test:coverage` → `check-coverage.sh` (テスト実行込み)。`npm run docs:docc` → `build-docc.sh`。
 * **正本**: カバレッジは [ui_test_spec.md](./ui_test_spec.md)、DocC / Preview は [devx_spec.md](./devx_spec.md)。
@@ -473,7 +484,7 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 
 ### 8.1. 短期での改善予定 (1-3ヵ月) `{@spec-cicd:s8-1}`
 
-* **iOS カバレッジゲート**: macOS と同様に `check-coverage.sh` を iOS ジョブへ適用するか検討します。
+* **iOS カバレッジゲート**: macOS と同様に `check-coverage.sh` を iOS ジョブに適用するか検討します。
 
 ### 8.2. 中期での改善予定 (3-6ヵ月) `{@spec-cicd:s8-2}`
 
@@ -494,7 +505,7 @@ on:
     branches: [ main, develop ]
 ```
 
-### A.2. ジョブ依存関係と concurrency `{@spec-cicd:s-a-2}`
+### A.2. ジョブ依存関係と concurrency `{@spec-cicd:s-a-concurrency}`
 
 `test-macos` と `test-ios` は **並列** (相互に `needs` なし)。同一 ref の重複 workflow は `concurrency` でキャンセルします。
 
@@ -510,7 +521,7 @@ jobs:
     runs-on: macos-26
 ```
 
-### A.3. 環境変数 `{@spec-cicd:s-a-3}`
+### A.3. 環境変数 `{@spec-cicd:s-a-2}`
 
 ```yaml
 test-ios:

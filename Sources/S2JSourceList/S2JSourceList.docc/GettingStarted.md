@@ -7,7 +7,7 @@ S2J Source List をホストプロジェクトに組み込む手順の要約で�
 `Package.swift` の依存に追加します。
 
 ```swift
-.package(url: "https://github.com/stein2nd/s2j-source-list.git", from: "2.0.27")
+.package(url: "https://github.com/stein2nd/s2j-source-list.git", from: "2.0.28")
 ```
 
 ターゲット依存:
@@ -18,7 +18,7 @@ S2J Source List をホストプロジェクトに組み込む手順の要約で�
 
 ## Build a tree
 
-``SourceItem`` で階層を定義し、``SourceListService`` に渡します。グループは ``SourceItem/group(title:icon:children:isExpanded:)``、葉は ``SourceItem/item(title:icon:badge:)`` が便利です。
+``SourceItem`` で階層を定義し、``SourceListService`` に渡します。子を持つノードは ``SourceItem/group(title:icon:children:isExpanded:)``、子を持たないノードは ``SourceItem/item(title:icon:badge:)`` が便利です。
 
 ## Selection
 

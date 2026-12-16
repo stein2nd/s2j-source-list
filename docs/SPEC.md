@@ -131,7 +131,7 @@
 ├── README.md
 ├── SampleApp.swift  # macOS デモアプリ・Periphery 用 (✅ 実装済み)
 ├── Package.swift  # Swift Package 定義 (✅ 実装済み)
-├── project.yml  # XcodeGen (+ テスト向け swift-snapshot-testing) (✅ 実装済み)
+├── project.yml  # XcodeGen (`defaultConfig: Release`、テスト向け swift-snapshot-testing) (✅ 実装済み)
 ├── .swiftlint.yml / .swiftformat / .periphery.yml / .swift-version  # ローカル Swift 品質チェック (✅)
 ├┬─ docs/  # 仕様 (`specs.md` が入口)
 │　├─ SPEC.md / SPEC_CICD.md / overview.md / architecture.md ほか
@@ -140,7 +140,8 @@
 │　├─ swift-test.yml  # Swift テスト・カバレッジ (✅)
 │　└─ record-ui-snapshots.yml  # UI 参照 PNG 再記録 workflow_dispatch (✅)
 ├┬─ scripts/
-│└─ test-local.sh  # ローカル CI 相当テスト (✅)
+│├─ test-local.sh  # ローカル CI 相当テスト (✅)
+│└─ build-release.sh  # Release Framework → build/DerivedData (`npm run build:release`)
 ├┬─ tools/docs-linter/  # (任意) Docs Linter サブモジュール。通常は npm の `@s2j/docs-linter` を使用
 ├┬─ Sources/
 │└┬─ S2JSourceList/  # メイン・ソースコード
@@ -251,6 +252,7 @@
     * `S2JSourceList`: 統合スキーム (macOS + iOS)
     * `S2JSourceList-macOS`: macOS 専用スキーム (macOS ターゲットのみ)
     * `S2JSourceList-iOS`: iOS 専用スキーム (iOS ターゲットのみ)
+  * **ビルド構成**: `configs` で Debug / Release を定義し、`options.defaultConfig: Release` で Xcode の command-line builds のデフォルトを Release に固定 (`xcodegen generate` 後も Debug に戻らない)。`-configuration` を付けない `xcodebuild` (`npm run lint:build` / `analyze:swift` 等) は Release を選ぶ。`attributes.LastUpgradeCheck: 2630` は Xcode **26.3** (`options.xcodeVersion`) と対応。
   * **開発用 Xcode プロジェクト (署名・シミュレーター)**: 配布正本は SPM。フレームワーク/ユニットテストは `CODE_SIGN_STYLE: Manual` と `CODE_SIGNING_ALLOWED: NO` (iOS は `supportedDestinations: [iOS]` 等で Signing UI のプラットフォーム表示も iOS にそろえる)。`DEVELOPMENT_TEAM` は `project.yml` に書かない。詳細は [architecture.md](./architecture.md) §6。
 * `SourceItem.swift`: データモデル (title、icon、badge、children、isEditable、metadata) (✅ 実装済み)
 * `SourceListService.swift`: データ供給、`moveItem` / `itemsMoved` 含む (✅ 実装済み)

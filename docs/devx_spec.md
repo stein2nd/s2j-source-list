@@ -44,5 +44,5 @@ README / コードコメントに加え、DocC API Reference と Xcode Preview �
 
 * 実装状況: [status.md](./status.md) §ドキュメント・開発体験
 * アーキテクチャー: [architecture.md](./architecture.md)
-* CI / npm スクリプト: [SPEC_CICD.md](./SPEC_CICD.md) §3.8 / §4.1.1
+* CI / npm スクリプト: [SPEC_CICD.md](./SPEC_CICD.md) §3.8 / §3.8.1 / §4.1.1
 * 仕様索引: [specs.md](./specs.md)
