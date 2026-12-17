@@ -137,11 +137,13 @@
 │　├─ SPEC.md / SPEC_CICD.md / overview.md / architecture.md ほか
 ├┬─ .github/workflows/
 │　├─ docs-lint.yml  # Docs Linter (`npm run lint:docs`) (✅)
+│　├─ swift-quality.yml  # SwiftLint / SwiftFormat / Periphery (`lint-swift`) (✅)
 │　├─ swift-test.yml  # Swift テスト・カバレッジ (✅)
-│　└─ record-ui-snapshots.yml  # UI 参照 PNG 再記録 workflow_dispatch (✅)
+│　└─ record-ui-snapshots.yml  # UI 参照 PNG 再記録 (`record-macos`、`workflow_dispatch`) (✅)
 ├┬─ scripts/
 │├─ test-local.sh  # ローカル CI 相当テスト (✅)
-│└─ build-release.sh  # Release Framework → build/DerivedData (`npm run build:release`)
+│├─ build-release.sh  # Release Framework → build/DerivedData (`npm run build:release`)
+│└─ swift-deps.sh  # SPM 依存 ncu 相当 (`swift:ncu*` — [SPEC_CICD.md](./SPEC_CICD.md) §3.8.2)
 ├┬─ tools/docs-linter/  # (任意) Docs Linter サブモジュール。通常は npm の `@s2j/docs-linter` を使用
 ├┬─ Sources/
 │└┬─ S2JSourceList/  # メイン・ソースコード
@@ -355,13 +357,14 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
 
 本セクションでは、CI/CD の概要のみを記載します。
 
-* 主な機能:
-    * GitHub Actions ワークフロー (`.github/workflows/swift-test.yml`): macOS および iOS/iPadOS 向けテスト実行 (✅ 直近の実行で成功)
-    * ローカルテスト・スクリプト (`scripts/test-local.sh`): コミット前に CI/CD と同じテストをローカルで実行可能 (✅ 実装済み)
-    * ドキュメント品質検証 (`.github/workflows/docs-lint.yml`): Docs Linter による表記揺れ検出 (`ubuntu-24.04` / Node.js v24) (✅ 直近の実行で成功)
-    * ローカル Swift 品質チェック (`npm run lint:swift` 等): SwiftLint / SwiftFormat / Periphery (詳細は [SPEC_CICD.md](./SPEC_CICD.md) §3.8)
+* 主な機能 (4ワークフロー、詳細は [SPEC_CICD.md](./SPEC_CICD.md) §1.3):
+    * `docs-lint.yml`: Docs Linter (`ubuntu-24.04` / Node.js v24) (✅)
+    * `swift-quality.yml`: `npm run lint:swift` (`lint-swift`) (✅)
+    * `swift-test.yml`: macOS / iOS テスト・カバレッジ、Release ビルド (✅)
+    * `record-ui-snapshots.yml`: 参照 PNG 記録 (`record-macos`、`workflow_dispatch`) (✅)
+    * ローカル: `scripts/test-local.sh`、`npm run lint:swift`、`npm run swift:ncu*` (§3.8、§3.8.2)
 
-**実装状況**: ✅ **完全実装済み・テスト成功** - GitHub Actions ワークフローは実装済み、GitHub Actions「Swift Test」「Docs Linter」ワークフローが直近の実行で成功。リリース自動化 (Notarize 等) は未実装です。
+**実装状況**: ✅ **完全実装済み** — 上記ワークフローは実装済み。リリース自動化 (Notarize 等) は未実装です。
 
 ## 10. 開発スケジュール (提案) `{@spec:s10}`
 
@@ -605,6 +608,6 @@ S2J Source List は、当初の仕様の約90%を達成し、本番環境での�
 
 * **重要**: CI/CD 関連の仕様は、[SPEC_CICD.md](SPEC_CICD.md) で規定します。本セクションでは概要のみを記載します。
 * 主な機能:
-    * GitHub Actions ワークフロー: `docs-lint.yml` (Docs Linter)、`swift-test.yml` (Swift Package テスト)
+    * GitHub Actions ワークフロー: `docs-lint.yml`、`swift-quality.yml`、`swift-test.yml`、`record-ui-snapshots.yml` ([SPEC_CICD.md](./SPEC_CICD.md) §1.3)
     * ローカルテスト・スクリプト: `scripts/test-local.sh` (コミット前に CI/CD と同じテストをローカルで実行可能)
     * ローカル Swift 品質チェック: `npm run lint:swift` (詳細は [SPEC_CICD.md](SPEC_CICD.md) §3.8)

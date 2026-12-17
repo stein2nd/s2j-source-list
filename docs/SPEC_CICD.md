@@ -25,24 +25,34 @@
 
 ### 1.3. ワークフロー構成 `{@spec-cicd:s1-3}`
 
-* **ワークフローファイル**: `.github/workflows/swift-test.yml`
-* **トリガー**: `push` および `pull_request` イベント (`main`、`develop` ブランチ)
-* **実行環境**: `macos-26` (GitHub Actions の `macOS arm64 Runner`。`swift-tools-version: 6.3` に必要な Swift v6.3+ / Xcode v26.5を利用)
-* **その他のワークフロー**:
-    * `docs-lint.yml`: Markdown ドキュメントの表記揺れ検出 (Docs Linter) (✅ 直近の実行で成功)
-        * **実行環境**: `ubuntu-24.04`
-        * `actions/checkout@v6` / `actions/setup-node@v5` (Node.js v24)
-    * `record-ui-snapshots.yml`: `workflow_dispatch` で `macos-26` 上に参照 PNG を再記録 ([ui_test_spec.md](./ui_test_spec.md) §5)
-        * `actions/upload-artifact@v6` で `__Snapshots__` をアップロード (Node.js v24)
+S2J ライブラリ共通の **4ワークフロー** 構成 ([S2J About Window](https://github.com/stein2nd/s2j-about-window) / [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) と同型。ライブラリでは `swift-quality` に **`version-check` は載せない**)。
 
-### 1.4. ジョブ構成 `{@spec-cicd:s1-4}`
+| ファイル | ジョブ | トリガー | 役割 |
+| --- | --- | --- | --- |
+| `docs-lint.yml` | `lint-docs` | push / PR (Markdown 等パス) | `npm run lint:docs` |
+| `swift-quality.yml` | `lint-swift` | push / PR (`main` / `develop`) | `npm run lint:swift` |
+| `swift-test.yml` | `test-macos`、`test-ios` | push / PR (`main` / `develop`) | テスト・カバレッジ、Release ビルド (§1.4) |
+| `record-ui-snapshots.yml` | `record-macos` | `workflow_dispatch` のみ | 参照 PNG 記録 (§1.5) |
 
-本ワークフローは **2ジョブ** で構成されます ([s2j-about-window](https://github.com/stein2nd/s2j-about-window) と同型)。1回の workflow あたり `macos-26` を **最大2本** 並列要求し、3本目の独立ジョブは置きません。`concurrency` で同一 ref の重複実行をキャンセルします。
+* **Docs Lint**: `ubuntu-24.04` (`actions/checkout@v6` / Node.js v24)
+* **Swift Quality**: `macos-latest`、Periphery / SwiftLint / SwiftFormat / xcodegen
+* **Swift Test**: 各ジョブ `macos-26`、Swift v6.3+ / Xcode v26.5系を優先選択
+
+### 1.4. `swift-test.yml` ジョブ構成 `{@spec-cicd:s1-4}`
+
+**2ジョブ** ([s2j-about-window](https://github.com/stein2nd/s2j-about-window) と同型)。1回の workflow あたり `macos-26` を **最大2本** 並列要求し、3本目の独立ジョブは置きません。`concurrency` で同一 ref の重複実行をキャンセルします。
 
 * **`test-macos`**: macOS 向けテスト、Codecov 送信、`swift build -c release` と Artifacts
-* **`test-ios`**: iPadOS テストのみ (XcodeGen / `S2JSourceList-iOS`、最小 iOS **17.6**)。`Package.swift` の最小 macOS **14.6** / iOS **17.6**
+* **`test-ios`**: iPadOS テストのみ (XcodeGen / `S2JSourceList-iOS`、最小 iOS **v17.6**)。`Package.swift` の最小 macOS **v14.6** / iOS **v17.6**
 
-### 1.5. ジョブ統合の背景 (build-release → test-macos) `{@spec-cicd:s1-5}`
+**静的解析**は別ワークフロー `swift-quality` (`lint-swift`) で担保します。
+
+### 1.5. `record-ui-snapshots.yml` `{@spec-cicd:s1-5}`
+
+* **ジョブ `record-macos`**: `macos-26` 上で `SourceListSnapshotTests` の参照 PNG を記録し、artifact **`ui-snapshot-references`** で `__Snapshots__/` を出力 ([ui_test_spec.md](./ui_test_spec.md))。コミットは開発者が Mac 上で実施。
+* **`record-ios`**: なし (参照 OS は macos-26正本、iOS はスナップ実行時 XCTSkip)。
+
+### 1.6. ジョブ統合の背景 (build-release → test-macos) `{@spec-cicd:s1-6}`
 
 v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 
@@ -108,7 +118,7 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 
 #### 2.1.3. 期待される結果 `{@spec-cicd:s2-1-3}`
 
-* すべての macOS 向けテスト (UT / UI フロー / スナップショット) が成功すること。
+* すべての macOS 向けテスト (UT / UI フロー / `SourceListSnapshotTests`) が成功すること。
 * `Sources/S2JSourceList` の行カバレッジが **70%** 以上であること (`check-coverage.sh`)。
 * テスト・カバレッジが Codecov に正常にアップロードされること (`.build/coverage/coverage.lcov`)。
 * リリース・ビルドが成功し、Artifacts が保存されること。
@@ -358,9 +368,9 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 
 * **詳細なエラー・メッセージとデバッグ情報の表示**: 各ステップで適切なログとエラーメッセージを出力
 
-### 3.8. ローカル Swift 品質チェック (npm) `{@spec-cicd:s3-8}`
+### 3.8. Swift 静的解析 (`swift-quality` / ローカル) `{@spec-cicd:s3-8}`
 
-`package.json` で XcodeGen プロジェクト向けのリンター・静的解析できます (CI の Swift Test とは別経路)。
+**CI**: `swift-quality.yml` の `lint-swift` が `npm run lint:swift` を実行 (push / PR)。**ローカル** も同コマンドをコミット前に推奨。テスト実行は `swift-test.yml`。
 
 | スクリプト | 内容 |
 | --- | --- |
@@ -376,6 +386,7 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 | `npm run test:coverage` | `scripts/check-coverage.sh` — 行カバレッジ70% ゲート ([ui_test_spec.md](./ui_test_spec.md)) |
 | `npm run docs:docc` | `scripts/build-docc.sh` — DocC HTML ([devx_spec.md](./devx_spec.md)) |
 | `npm run lint:docs` / `docs:heading-tags` | Markdown リンター、見出しタグ (`specs.md` 規約) |
+| `npm run swift:ncu` / `swift:ncu:update` / `swift:install` | SPM 依存の確認・更新 (`scripts/swift-deps.sh`。§3.8.2) |
 
 設定ファイル: `.swiftlint.yml`、`.swiftformat`、`.swift-version`、`.periphery.yml`。
 
@@ -386,6 +397,16 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由の Release Framework をリポジトリ直下 `build/DerivedData` に固定します。タグ前・ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 等) 取り込み前の検証、Acknowledgements 用 checkouts をそろえる運用向けです (詳細は `scripts/build-release.sh` 先頭コメント)。
 
 成果物: `build/DerivedData/Build/Products/Release/S2JSourceList.framework`。`DERIVED_DATA` で導出先を上書きできます。
+
+#### 3.8.2. SPM 依存 (`swift-deps.sh`) `{@spec-cicd:s3-8-2}`
+
+[Cozy Brew dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) § SPM と同型。
+
+* `swift:ncu`: 更新候補があれば終了コード1
+* `swift:ncu:update`: `Package.swift` の `from:` を tag へ上げてからクリーン resolve (本リポは `swift-snapshot-testing` の `from:` のみ)
+* `swift:install`: クリーン resolve、取得。`update` / `install` 後は `project.yml` の `name` から Xcode 側 `Package.resolved` をコピー (`.xcodeproj` 未生成時はスキップ)
+* ツールチェーンは `xcrun swift`。`.build` 使用中は reset を事前スキップし、reset 失敗時も `update` は続行
+* `SWIFT_DEPS_SKIP_RESET` / `SWIFT_DEPS_VERBOSE`: 正本は上記 Cozy Brew § SPM
 
 ### 3.9. CI/CD との整合性 `{@spec-cicd:s3-9}`
 
@@ -406,7 +427,8 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 | `scripts/export-coverage-xml.sh` | `llvm-cov export -format=lcov` で `.build/coverage/coverage.lcov` を生成 (Codecov 用) |
 | `scripts/check-coverage.sh` | `swift test --enable-code-coverage` 後に lcov を集計し、`MIN_COVERAGE` (デフォルト70) 以上か検証 |
 | `scripts/build-docc.sh` | シンボルグラフ生成 + `docc convert` → `.build/docs/S2JSourceList/` |
-| `scripts/build-release.sh` | `npm run build:release` / `build:release:clean` — Release Framework を `build/DerivedData` にビルド (§3.8.1) |
+| `scripts/build-release.sh` | `npm run build:release` / `build:release:clean`: Release Framework を `build/DerivedData` にビルド (§3.8.1) |
+| `scripts/swift-deps.sh` | `npm run swift:ncu` / `swift:ncu:update` / `swift:install`: SPM 依存 (§3.8.2) |
 
 * **npm**: `npm run test:coverage` → `check-coverage.sh` (テスト実行込み)。`npm run docs:docc` → `build-docc.sh`。
 * **正本**: カバレッジは [ui_test_spec.md](./ui_test_spec.md)、DocC / Preview は [devx_spec.md](./devx_spec.md)。
@@ -458,7 +480,8 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 
 * **GitHub Actions ワークフロー**:
     * `swift-test.yml`: Swift Package のテスト (macOS / iOS) とカバレッジ収集、行カバレッジ70% ゲート、macOS リリース・ビルド Artifacts (✅ UT / UI フロー / SnapshotTesting を含む)
-    * `record-ui-snapshots.yml`: `workflow_dispatch` で `macos-26` 上に参照 PNG を再記録、`upload-artifact@v6` (✅ UI スナップショット正本)
+    * `swift-quality.yml`: `lint-swift` (✅)
+    * `record-ui-snapshots.yml`: `record-macos`、`workflow_dispatch`、`upload-artifact@v6` (✅ UI 参照 PNG 正本)
     * `test-macos` ジョブ: macOS 向けテスト、カバレッジ収集、リリース・ビルドと Artifacts (✅テスト成功)
     * `test-ios` ジョブ: iOS/iPadOS 向けテスト実行とカバレッジ収集 (✅テスト成功、`test-macos` と並列)
         * ランタイム・バージョンの抽出と SDK の自動検出の機能 (✅実装完了)

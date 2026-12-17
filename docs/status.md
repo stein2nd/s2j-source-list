@@ -66,7 +66,7 @@
 * [x] [specs.md](./specs.md) 索引とクイック参照
 * [x] [status.md](./status.md) による実装状況の入口
 * [x] ドメイン spec (`selection_spec` / `search_spec` / `drag_drop_spec` / `accessibility_spec` / `ui_test_spec` / `devx_spec`) と [SPEC.md](./SPEC.md) の整合
-* [x] GitHub Actions `Lint Docs` (`docs-lint.yml`)
+* [x] GitHub Actions `Lint Docs` (`docs-lint.yml`)、`Swift Quality` (`swift-quality.yml` / `lint-swift`)
 * [x] 見出しタグ規約と `npm run docs:heading-tags`
 
 ### コア Source List (Must) `{@status:s-status-core}`
@@ -95,11 +95,13 @@
 
 正本: [SPEC_CICD.md](./SPEC_CICD.md)
 
-* [x] Workflow `Swift Test` (`test-macos` → `test-ios` 直列、末尾リリースビルド)
+* [x] Workflow `Swift Test` (`test-macos` / `test-ios` 並列、`test-macos` 末尾で release ビルド)
+* [x] Workflow `Swift Quality` (`swift-quality.yml` / `lint-swift` → `npm run lint:swift`)
 * [x] `./scripts/test-local.sh` / `npm run test:local`
 * [x] `SourceItemTests` / `SelectionManagerTests` / `SourceListServiceTests`
 * [x] `npm run lint:docs`
 * [x] `npm run lint:swift` (SwiftLint / SwiftFormat / Periphery)
+* [x] `npm run swift:ncu` / `swift:ncu:update` / `swift:install` ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.2)
 * [x] `npm run build:release` / `scripts/build-release.sh` — Release Framework → `build/DerivedData` ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.1)
 * [x] Codecov 送信 (macOS / iOS、`fail_ci_if_error: false` は iOS 側)
 
@@ -116,10 +118,10 @@
 正本: [ui_test_spec.md](./ui_test_spec.md)、[SPEC_CICD.md](./SPEC_CICD.md) (カバレッジ)
 
 * [x] コアロジックのユニットテスト (上記§と重複可)
-* [x] 主要操作の UI テスト (macOS / iPadOS) — `SourceListUserFlowTests` / [ui_test_spec.md](./ui_test_spec.md)
-* [x] SnapshotTesting による SwiftUI レンダリング検証 (`SourceListSnapshotTests`、`NSHostingController`、CI `macos-26` 正本 PNG)
-* [x] スナップショット運用 — `record-ui-snapshots.yml` (`upload-artifact@v6`)、`GITHUB_ACTIONS` のみ比較、iOS は XCTSkip (ビルドは Swift v6向け iOS 分岐をコンパイル)、`project.yml` に `SnapshotTesting` ([ui_test_spec.md](./ui_test_spec.md) §5)
-* [x] テスト・カバレッジ **70%** 以上 — `check-coverage.sh` (lcov 集計) / `npm run test:coverage` ([SPEC_CICD.md](./SPEC_CICD.md))
+* [x] 主要操作の UI テスト (macOS / iPadOS): `SourceListUserFlowTests` / [ui_test_spec.md](./ui_test_spec.md)
+* [x] `SourceListSnapshotTests` による SwiftUI レンダリング検証 (`NSHostingController`、CI `macos-26` 正本 PNG。比較ライブラリは `SnapshotTesting`)
+* [x] UI 参照 PNG 運用: ジョブ **`record-macos`** (`workflow_dispatch`) (artifact `ui-snapshot-references`)、`GITHUB_ACTIONS` のみ比較、iOS は XCTSkip (ビルドは Swift v6向け iOS 分岐をコンパイル)、`project.yml` に `SnapshotTesting` ([ui_test_spec.md](./ui_test_spec.md) §5)
+* [x] テスト・カバレッジ **70%** 以上: `check-coverage.sh` (lcov 集計) / `npm run test:coverage` ([SPEC_CICD.md](./SPEC_CICD.md))
 
 ### ドキュメント・開発体験 `{@status:s-status-devx}`
 
@@ -165,7 +167,7 @@
 | データモデル・サービス | 100% | `SourceItem` / `SourceListService` / `SelectionManager` |
 | リソース (Localizable) | 50% | `Assets.xcassets` 未 |
 | テスト (UT / UI / Snapshot) | 100% | UT + フロー UT + Snapshot + 行カバレッジ70% ゲート |
-| CI/CD | 75% | `swift-test` 直列2ジョブ。Notarize 等は未 |
+| CI/CD | 75% | `docs-lint` / `swift-quality` / `swift-test` (2ジョブ) / `record-ui-snapshots`。Notarize 等は未 |
 | ドキュメント | 100% | README + `docs/` + DocC + Preview |
 | アクセシビリティ | 100% | VoiceOver / キーボード / Dynamic Type |
 | **全体 (概算)** | **100%** | チェックリスト全項目完了 |
@@ -224,8 +226,9 @@
 | --- | --- |
 | ローカル (macOS + 任意 iOS) | `npm run test:local` / `./scripts/test-local.sh` |
 | 行カバレッジ70% ゲート | `npm run test:coverage` / `./scripts/check-coverage.sh` |
-| CI | GitHub Actions `Swift Test`、`Lint Docs` |
+| CI | GitHub Actions `Lint Docs`、`Swift Quality`、`Swift Test` |
 | Swift 品質 | `npm run lint:swift` |
+| SPM 依存 | `npm run swift:ncu` / `swift:ncu:update` / `swift:install` ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.2) |
 | Release Framework (XcodeGen) | `npm run build:release` / `./scripts/build-release.sh` |
 | ドキュメント | `npm run lint:docs` |
 | DocC (HTML) | `npm run docs:docc` / `./scripts/build-docc.sh` |

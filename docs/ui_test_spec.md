@@ -38,7 +38,7 @@
 
 記録更新:
 
-* 正本ランナー: GitHub Actions `macos-26` (ワークフロー **Record UI Snapshots** / `SNAPSHOT_TESTING_RECORD=all`)
+* 正本ランナー: GitHub Actions `macos-26` (ワークフロー **Record UI Snapshots** / ジョブ **`record-macos`** / `SNAPSHOT_TESTING_RECORD=all`)。成果物は artifact **`ui-snapshot-references`** (`Tests/S2JSourceListTests/__Snapshots__/`)
 * ローカル macOS: `swift test` では `SourceListSnapshotTests` をスキップ (参照 PNG と描画が一致しないため)
 * iOS (`xcodebuild`): スナップショットはスキップ。UT / UI フローのみ
 * **XcodeGen**: `project.yml` の `S2JSourceListTests-macOS` / `-iOS` が SPM `SnapshotTesting` にリンク (`Package.swift` とは別経路)

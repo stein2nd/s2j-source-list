@@ -86,10 +86,11 @@ Swift Package 本体 (`Sources/`) に加え、Xcode プロジェクト向けに�
 | `Tests/S2JSourceListTests/` | UT、UI フロー、スナップショット。SPM (`Package.swift`) と XcodeGen (`project.yml`) の両方で `SnapshotTesting` にリンク。画像比較は macOS CI のみ。 |
 | `scripts/build-docc.sh` | DocC HTML 生成 ([devx_spec.md](./devx_spec.md))。 |
 | `scripts/build-release.sh` | Release の `S2JSourceList.framework` を `build/DerivedData` に出力 (`npm run build:release`)。[SPEC_CICD.md](./SPEC_CICD.md) §3.8.1。 |
+| `scripts/swift-deps.sh` | SPM 依存の確認・更新 (`npm run swift:ncu` 等)。[SPEC_CICD.md](./SPEC_CICD.md) §3.8.2。 |
 
 **署名方針 (シミュレーター運用)**: 配布は SPM が正本。`project.yml` に `DEVELOPMENT_TEAM` は書かない。フレームワークとユニットテストは `CODE_SIGN_STYLE: Manual` + `CODE_SIGNING_ALLOWED: NO` + `CODE_SIGN_IDENTITY: ""` でビルド時署名を無効化。iOS ターゲットは `supportedDestinations: [iOS]` と `SDKROOT` / `SUPPORTED_PLATFORMS` を明示し、Xcode の Signing タブが **iOS** 行で表示されるようにする (`CODE_SIGNING_ALLOWED` のみだと macOS ホスト向け表示に紛れることがある)。**Don't Code Sign** 自体は正常。ホストアプリへの組込み時の署名は利用側アプリの責務 ([s2j-about-window](https://github.com/stein2nd/s2j-about-window) の `docs/architecture.md` と同型)。
 
-ローカル品質チェック (`npm run lint:swift` 等)、Release Framework (`npm run build:release`)、カバレッジ (`npm run test:coverage`)、DocC (`npm run docs:docc`) は [SPEC_CICD.md](./SPEC_CICD.md)・[ui_test_spec.md](./ui_test_spec.md)・[devx_spec.md](./devx_spec.md) を参照してください。
+Swift 静的解析 (`npm run lint:swift`、CI `swift-quality.yml`)、SPM 依存 (`npm run swift:ncu*`)、Release Framework (`npm run build:release`)、カバレッジ (`npm run test:coverage`)、DocC (`npm run docs:docc`) は [SPEC_CICD.md](./SPEC_CICD.md)・[ui_test_spec.md](./ui_test_spec.md)・[devx_spec.md](./devx_spec.md) を参照してください。
 
 ## 7. 関連ドキュメント `{@architecture:s7}`
 

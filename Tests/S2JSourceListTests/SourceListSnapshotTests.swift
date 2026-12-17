@@ -12,7 +12,8 @@ import XCTest
     import AppKit
 #endif
 
-/// 参照 PNG は GitHub Actions `macos-26` を正本とする（`record-ui-snapshots` ワークフロー）。
+/// 参照 PNG は GitHub Actions `macos-26` を正本とする。
+/// 記録: ワークフロー `record-ui-snapshots`、ジョブ `record-macos`、artifact `ui-snapshot-references`。
 private let snapshotPrecision: Float = 0.98
 private let snapshotPerceptualPrecision: Float = 0.97
 
