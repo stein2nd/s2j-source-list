@@ -18,7 +18,7 @@
 * `LICENSE` — 対話モードの copyright 表示例をプロジェクト名・作者に合わせる
 * `scripts/swift-deps.sh`: 他 S2J リポと同一実装に更新 ([dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) 正本)
 * `record-ui-snapshots.yml`: ジョブ名 **`record`** → **`record-macos`**、artifact を **`ui-snapshot-references`** に統一
-* 仕様・運用ドキュメント — 4ワークフロー構成、`swift:ncu*`、`record-macos`/`ui-snapshot-references` (`SPEC_CICD` §1.3〜1.6、§3.8.2 ほか)
+* 仕様・運用ドキュメント: 4ワークフロー構成、`swift:ncu*`、`record-macos`/`ui-snapshot-references` (`SPEC_CICD` §1.3〜1.6、§3.8.2ほか)
 * `SourceListSnapshotTests.swift`: 参照 PNG 正本コメントを `record-macos` / `ui-snapshot-references` に同期
 
 ## 2.0.28 - 2026-12-16
