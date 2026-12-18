@@ -14,6 +14,9 @@
 # 環境変数:
 #   SWIFT_DEPS_SKIP_RESET=1  — install/update 時の swift package reset をスキップ
 #   SWIFT_DEPS_VERBOSE=1     — reset 失敗時に swift 自体の stderr も表示
+#
+# Package.swift に .package( が無いリポでは check は終了コード 0、install は Package.resolved なしで完了
+# (s2j-maintenance-store 等。詳細は Cozy Brew docs/dependency_updates.md の check / install 節)
 
 set -euo pipefail
 
@@ -51,6 +54,10 @@ xcode_package_resolved() {
   return 1
 }
 
+package_swift_has_remote_deps() {
+  grep -qE '\.package[[:space:]]*\(' "$PACKAGE_SWIFT"
+}
+
 sync_xcode_resolved() {
   if [[ ! -f "$PACKAGE_RESOLVED" ]]; then
     return 0
@@ -67,6 +74,10 @@ sync_xcode_resolved() {
 
 cmd_check() {
   if [[ ! -f "$PACKAGE_RESOLVED" ]]; then
+    if ! package_swift_has_remote_deps; then
+      echo "Package.swift に .package 依存はありません (Package.resolved は不要)"
+      exit 0
+    fi
     echo "Package.resolved がありません。npm install 相当: ./scripts/swift-deps.sh install"
     exit 1
   fi
@@ -270,7 +281,14 @@ cmd_install() {
   echo "swift package update"
   swift_pkg package update
   sync_xcode_resolved
-  echo "完了: Package.resolved を更新しました"
+  if [[ -f "$PACKAGE_RESOLVED" ]]; then
+    echo "完了: Package.resolved を更新しました"
+  elif ! package_swift_has_remote_deps; then
+    echo "完了: 外部 .package 依存なし (Package.resolved は生成されません)"
+  else
+    echo "警告: swift package update 後も Package.resolved がありません" >&2
+    exit 1
+  fi
   if [[ "$SWIFT_DEPS_RESET_STATUS" != "ok" ]]; then
     echo "※ resolve は更新済みです。完全クリーンが必要なら .build を手動削除後に npm run swift:install を再実行してください。"
   fi
