@@ -402,11 +402,12 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 
 [Cozy Brew dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) § SPM と同型。
 
-* `swift:ncu`: 更新候補があれば終了コード1
-* `swift:ncu:update`: `Package.swift` の `from:` を tag へ上げてからクリーン resolve (本リポは `swift-snapshot-testing` の `from:` のみ)
+* **本リポ:** `Package.swift` にテスト用 `swift-snapshot-testing` の `.package` がある。`swift:ncu` は更新候補があれば終了コード **1**
+* `swift:ncu:update`: `from:` を tag へ上げてからクリーン resolve (本リポは `swift-snapshot-testing` の `from:` のみ)
 * `swift:install`: クリーン resolve、取得。`update` / `install` 後は `project.yml` の `name` から Xcode 側 `Package.resolved` をコピー (`.xcodeproj` 未生成時はスキップ)
 * ツールチェーンは `xcrun swift`。`.build` 使用中は reset を事前スキップし、reset 失敗時も `update` は続行
 * `SWIFT_DEPS_SKIP_RESET` / `SWIFT_DEPS_VERBOSE`: 正本は上記 Cozy Brew § SPM
+* **外部 `.package` なしリポ** (S2J 横展開、[s2j-maintenance-store](https://github.com/stein2nd/s2j-maintenance-store) 等): `Package.swift` に `.package(` がない場合、`swift:ncu` (`check`) は `Package.resolved` がなくても終了コード **0**。`swift:install` は `Package.resolved` を生成せず正常終了。挙動の正本は [Cozy Brew dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) の check / install 節
 
 ### 3.9. CI/CD との整合性 `{@spec-cicd:s3-9}`
 
