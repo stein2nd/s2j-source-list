@@ -34,8 +34,8 @@ S2J ライブラリ共通の **4ワークフロー** 構成 ([S2J About Window](
 | `swift-test.yml` | `test-macos`、`test-ios` | push / PR (`main` / `develop`) | テスト・カバレッジ、Release ビルド (§1.4) |
 | `record-ui-snapshots.yml` | `record-macos` | `workflow_dispatch` のみ | 参照 PNG 記録 (§1.5) |
 
-* **Docs Lint**: `ubuntu-24.04` (`actions/checkout@v6` / Node.js v24)
-* **Swift Quality**: `macos-latest`、Periphery / SwiftLint / SwiftFormat / xcodegen
+* **Docs Lint**: `ubuntu-24.04` (`actions/checkout@v6` / Node.js v24)。`lint-docs.sh` は textlint のみ (DocC 生成はスキップ。§3.8)
+* **Swift Quality**: `macos-latest`、`lint:swift` (xcodegen → SwiftLint → SwiftFormat → **DocC** → Periphery)
 * **Swift Test**: 各ジョブ `macos-26`、Swift v6.3+ / Xcode v26.5系を優先選択
 
 ### 1.4. `swift-test.yml` ジョブ構成 `{@spec-cicd:s1-4}`
@@ -408,12 +408,21 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 
 #### 3.8.2. SPM 依存 (`swift-deps.sh`) `{@spec-cicd:s3-8-2}`
 
-[Cozy Brew dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) § SPM と同型。
+[Cozy Brew dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) § SPM と同型。実装正本は [`scripts/swift-deps.sh`](../scripts/swift-deps.sh)。
 
-* **本リポ:** `Package.swift` にテスト用 `swift-snapshot-testing` の `.package` がある。`swift:ncu` は更新候補があれば終了コード **1**
-* `swift:ncu:update`: `from:` を tag に上げてからクリーン resolve (本リポは `swift-snapshot-testing` の `from:` のみ)
-* `swift:install`: クリーン resolve、取得。`update` / `install` 後は `project.yml` の `name` から Xcode 側 `Package.resolved` をコピー (`.xcodeproj` 未生成時はスキップ)
-* ツールチェーンは `xcrun swift`。`.build` 使用中は reset を事前スキップし、reset 失敗時も `update` は続行
+| サブコマンド | npm | 役割 |
+| --- | --- | --- |
+| `check` | `swift:ncu` | `git ls-remote` で最新 tag / `branch: "main"` の先端と `Package.swift`・`Package.resolved` を比較。更新候補があれば終了コード **1** |
+| `update` | `swift:ncu:update` | `from:` だけを最新 tag に書き換え (下記) → `install` |
+| `install` | `swift:install` | reset (任意) → `Package.resolved` 削除 → `swift package update` → Xcode 側にコピー |
+
+* **本リポ:** テスト用 `swift-snapshot-testing` の `from:` のみが `update` の書き換え対象
+* **`check` の tag 解釈:** `git ls-remote --tags` の `X.Y.Z` / **`vX.Y.Z` の両方**を SemVer として扱い最大を選ぶ (S2J リポは Git tag を `v` 付きに統一、§3.8.3の GitHub Release 表記と同じ前提)
+* **`update` の `from:`:** 上記で得た最新 tag の **先頭 `v` を除いた**文字列を `Package.swift` に書く (SPM の `from:` 慣例)
+* **`branch:` 依存** (ホストが S2J ライブラリを `branch: "main"` で取る場合など): `check` は pin の revision と `refs/heads/main` を比較。参考として **`latest tag:` 行を常に表示** (`✓` / `↑` どちらでも。Git tag は `vX.Y.Z` / `X.Y.Z` 両対応)。`update` は manifest を変更しない (`branch` 追従のまま `install` のみ)。出力例は [Cozy Brew dependency_updates §swift:ncu 表示例](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md#swiftncu-の表示例-branch-main)
+* `swift:install` / `update`: `project.yml` の `name` から Xcode 側 `Package.resolved` をコピー (`.xcodeproj` 未生成時はスキップ)
+* **ツールチェーン:** `xcode-select` 利用可能時は `env -u TOOLCHAINS xcrun swift` (swift.org 単体 toolchain と Xcode SDK の不整合回避)
+* **reset:** `.build` 使用中は事前スキップ。`swift package reset` 失敗時も `Package.resolved` 削除 + `swift package update` で続行 (`SWIFT_DEPS_RESET_STATUS` が `ok` 以外なら完了メッセージで再実行を促す)
 * `SWIFT_DEPS_SKIP_RESET` / `SWIFT_DEPS_VERBOSE`: 正本は上記 Cozy Brew § SPM
 * **外部 `.package` なしリポ** (S2J 横展開、[s2j-maintenance-store](https://github.com/stein2nd/s2j-maintenance-store) 等): `Package.swift` に `.package(` がない場合、`swift:ncu` (`check`) は `Package.resolved` がなくても終了コード **0**。`swift:install` は `Package.resolved` を生成せず正常終了。挙動の正本は [Cozy Brew dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) の check / install 節
 * `swift:update` / `swift:resolve` / `swift:show-deps`: `swift package` の薄いラッパー。`swift:pin-diff` は `Package.resolved` の pin 差分表示 (Cursor 補助)
@@ -435,7 +444,7 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 
 **タグ前にコミットする追跡パス** ( [`release-commit-lib.sh`](../scripts/release-commit-lib.sh) ): 典型的に `project.yml`、`package.json`、`CHANGELOG.md`、`Package.resolved` (および README / DocC の SPM `from:` など)。`.xcodeproj` は `.gitignore` のため対象外。
 
-**GitHub Release 表記:** タグは `vX.Y.Z`。`gh release create` の `--title` も **`vX.Y.Z`** とし、[About Window](https://github.com/stein2nd/s2j-about-window/releases) など他 S2J リポの Releases 一覧と揃える (`--title "2.0.31"` のように v 無しにしない)。
+**GitHub Release 表記:** タグは `vX.Y.Z`。`gh release create` の `--title` も **`vX.Y.Z`** とし、[About Window](https://github.com/stein2nd/s2j-about-window/releases) など他 S2J リポの Releases 一覧とそろえる (`--title "2.0.31"` のように v なしにしない)。`release:before-tag-push` 成功時のヒントも同形式 (`release-milestones.sh`)。
 
 ### 3.9. CI/CD との整合性 `{@spec-cicd:s3-9}`
 
@@ -455,7 +464,8 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 | --- | --- |
 | `scripts/export-coverage-xml.sh` | `llvm-cov export -format=lcov` で `.build/coverage/coverage.lcov` を生成 (Codecov 用) |
 | `scripts/check-coverage.sh` | `swift test --enable-code-coverage` 後に lcov を集計し、`MIN_COVERAGE` (デフォルト70) 以上か検証 |
-| `scripts/build-docc.sh` | シンボルグラフ生成 + `docc convert` → `.build/docs/S2JSourceList/` |
+| `scripts/build-docc.sh` | シンボルグラフ生成 + `docc convert` → `.build/docs/S2JSourceList/` (`docs:docc`、`lint:swift` 内) |
+| `scripts/lint-docs.sh` | `npm run lint:docs`: textlint + (Swift あり) `build-docc.sh` (§3.8、`docs-lint.yml` は Ubuntu で DocC 省略) |
 | `scripts/build-release.sh` | `npm run build:release` / `build:release:clean`: Release Framework を `build/DerivedData` にビルド (§3.8.1) |
 | `scripts/swift-deps.sh` | `npm run swift:ncu` / `swift:ncu:update` / `swift:install`: SPM 依存 (§3.8.2) |
 | `scripts/lint-periphery.sh` | `npm run lint:periphery` (§3.8) |

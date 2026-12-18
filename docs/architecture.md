@@ -85,9 +85,9 @@ Swift Package 本体 (`Sources/`) に加え、Xcode プロジェクト向けに�
 | `.periphery.yml` | 未使用コード検出。**SampleApp** スキームを対象 (`lint:periphery`)。 |
 | `Tests/S2JSourceListTests/` | UT、UI フロー、スナップショット。SPM (`Package.swift`) と XcodeGen (`project.yml`) の両方で `SnapshotTesting` にリンク。画像比較は macOS CI のみ。 |
 | `scripts/build-docc.sh` | DocC HTML 生成 ([devx_spec.md](./devx_spec.md))。 |
-| `scripts/lint-docs.sh` | `lint:docs` — textlint + (Swift あり) `build-docc.sh`。 |
+| `scripts/lint-docs.sh` | `lint:docs` — textlint (`S2JSourceList.docc` 含む) + (Swift あり) `build-docc.sh`。CI `docs-lint` は Ubuntu で DocC 省略 ([SPEC_CICD.md](./SPEC_CICD.md) §1.3 / §3.8)。 |
 | `scripts/build-release.sh` | Release の `S2JSourceList.framework` を `build/DerivedData` に出力 (`npm run build:release`)。[SPEC_CICD.md](./SPEC_CICD.md) §3.8.1。 |
-| `scripts/swift-deps.sh` | SPM 依存の確認・更新 (`npm run swift:ncu` 等)。本リポは `swift-snapshot-testing` のみ。外部 `.package` なしリポ向けの `check`/`install` 特例は §3.8.2。 |
+| `scripts/swift-deps.sh` | SPM 依存の確認・更新 (`npm run swift:ncu` 等)。`check`/`update` は Git tag の `v` 有無両対応。`branch:` 依存は revision 追従のみ。本リポは `swift-snapshot-testing` の `from:` のみ。詳細は [SPEC_CICD.md](./SPEC_CICD.md) §3.8.2。 |
 | `scripts/lint-periphery.sh` | Xcode toolchain 固定の Periphery (`lint:periphery`)。 |
 | `scripts/sync-package-version.mjs` / `release-milestones.sh` ほか | タグリリース前の version 同期、マイルストーン ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.3)。 |
 

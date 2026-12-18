@@ -136,13 +136,14 @@
 ├┬─ docs/  # 仕様 (`specs.md` が入口)
 │　├─ SPEC.md / SPEC_CICD.md / overview.md / architecture.md ほか
 ├┬─ .github/workflows/
-│　├─ docs-lint.yml  # Docs Linter (`npm run lint:docs`) (✅)
-│　├─ swift-quality.yml  # SwiftLint / SwiftFormat / Periphery (`lint-swift`) (✅)
+│　├─ docs-lint.yml  # Docs Linter (`lint-docs.sh` → textlint。DocC は macOS 品質ゲート) (✅)
+│　├─ swift-quality.yml  # `lint:swift` (SwiftLint / SwiftFormat / DocC / Periphery) (✅)
 │　├─ swift-test.yml  # Swift テスト・カバレッジ (✅)
 │　└─ record-ui-snapshots.yml  # UI 参照 PNG 再記録 (`record-macos`、`workflow_dispatch`) (✅)
 ├┬─ scripts/
 │├─ test-local.sh  # ローカル CI 相当 (`npm run test:local`) (✅)
-│├─ build-release.sh / lint-periphery.sh  # Release Framework / Periphery (§3.8 / §3.8.1)
+│├─ build-release.sh / build-docc.sh / lint-docs.sh  # Release Framework / DocC / ドキュメント lint (§3.8 / §3.8.1、[devx_spec.md](./devx_spec.md))
+│├─ lint-periphery.sh  # Periphery (§3.8)
 │├─ swift-deps.sh / spm-pin-diff.sh  # SPM 依存 (`swift:ncu*`、`swift:pin-diff` — §3.8.2)
 │└─ release-milestones.sh, sync-package-version.mjs, refresh-committed-xcodeproj.sh ほか  # リリース運用 (§3.8.3)
 ├┬─ tools/docs-linter/  # (任意) Docs Linter サブモジュール。通常は npm の `@s2j/docs-linter` を使用
@@ -513,11 +514,11 @@ S2J Source List は、当初の仕様の約90%を達成し、本番環境での�
    * Periphery および手動デモに使用します。
 
 4. **ローカル Swift 品質チェック** (優先度: 中) (✅ 完了)
-   * `npm run lint:swift` (SwiftLint / SwiftFormat / Periphery) を導入しました (v2.0.9以降)。
+   * `npm run lint:swift` (SwiftLint / SwiftFormat / DocC / Periphery) (v2.0.9以降。DocC ゲートは v2.0.31以降)。
    * 詳細は [SPEC_CICD.md](SPEC_CICD.md) `{@spec-cicd:s3-8}` を参照してください。
 
 5. **リリース自動化の実装** (優先度: 中)
-   * 現状: GitHub Actions ワークフローは実装済み、リリース自動化は未実装です。
+   * 現状: CI ワークフローは実装済み。**SPM ライブラリ向け**のタグ前 npm ゲート (`release:*`、`version:*` — [SPEC_CICD.md](SPEC_CICD.md) §3.8.3) は実装済み。Archive / Notarize 等の配布自動化は未実装です。
    * 実装内容:
      * Xcode の Archive を利用したビルド `xcodebuild` (Universal Binary 推奨) を実装します。
      * Notarize / Notarization ステップの自動化スクリプトを実装します。
@@ -567,7 +568,7 @@ S2J Source List は、当初の仕様の約90%を達成し、本番環境での�
 **補足**:
 * 本プロジェクトは Swift Package として他アプリケーションに組み込まれることを前提とするため、Xcode ウィザードで「App」テンプレートを選ぶ必要はありません。
 * macOS/iPadOS 両対応の Swift Package として作成する場合は、「Framework」または「Swift Package」テンプレートを使用し、対応プラットフォームを `.macOS("14.6")`、`.iOS("17.6")` と指定します (本リポジトリの `Package.swift` と一致)。
-* また、本リポジトリでは npm パッケージ `@s2j/docs-linter` (`npm run lint:docs`) および GitHub Actions `docs-lint.yml` により、ドキュメント品質 (表記揺れや用語統一) を検証します (`tools/docs-linter` サブモジュールは任意)。
+* また、本リポジトリでは `@s2j/docs-linter` 経由の [`scripts/lint-docs.sh`](../scripts/lint-docs.sh) (`npm run lint:docs` — README / CHANGELOG / `docs/` / `S2JSourceList.docc`。macOS では DocC 生成も検証) および `docs-lint.yml` (Ubuntu では textlint のみ) でドキュメント品質を検証します (`tools/docs-linter` サブモジュールは任意)。
 
 ### 1. テンプレート選択 `{@spec:s1-2}`
 

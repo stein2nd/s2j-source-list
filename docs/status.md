@@ -2,8 +2,8 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 最終更新 | 2026-11-22 |
-| リリース (npm / タグ) | **2.0.22** |
+| 最終更新 | 2026-12-18 |
+| リリース (npm / タグ) | **2.0.32** (npm) / 最新公開タグ **v2.0.31** |
 | 最小 OS | macOS **14.6** / iPadOS **17.6** ([overview.md](./overview.md)) |
 
 ---
@@ -47,7 +47,7 @@
 | 仕様 (`docs/`) | 確定 | 100 | [§仕様・ドキュメント](#status-spec-docs) (5/5) |
 | コア Source List (Must) | 実装済み | 100 | [§コア](#status-core) (11/11) |
 | プラットフォーム・ローカライズ | 実装済み | 100 | [§プラットフォーム](#status-platform) (4/4) |
-| CI ・ユニットテスト | 実装済み | 100 | [§CI・品質](#status-quality-unit) (6/6) |
+| CI、ユニットテスト | 実装済み | 100 | [§CI・品質](#status-quality-unit) (10/10) |
 | ドラッグ & ドロップ | 実装済み | 100 | [§D&D](#status-dnd) (3/3) |
 | テスト拡張 (UI / Snapshot) | 実装済み | 100 | [§テスト拡張](#status-quality-ui) (5/5) |
 | ドキュメント・開発体験 | 実装済み | 100 | [§ドキュメント](#status-devx) (4/4) |
@@ -55,7 +55,7 @@
 
 **Must 範囲 (上表の先頭4行):** **100%** — SPM ライブラリとしてホストに組込み可能な水準。
 
-**全体 (D&D、拡張テスト等を含む):** チェックリスト **41項目中41項目** = **100%** (下記と [SPEC.md §11.4](./SPEC.md) に対応)。
+**全体 (D&D、拡張テスト等を含む):** チェックリスト **45項目中45項目** = **100%** (下記と [SPEC.md §11.4](./SPEC.md) に対応)。
 
 ## 100% 完了条件チェックリスト `{@status:s100}`
 
@@ -66,7 +66,7 @@
 * [x] [specs.md](./specs.md) 索引とクイック参照
 * [x] [status.md](./status.md) による実装状況の入口
 * [x] ドメイン spec (`selection_spec` / `search_spec` / `drag_drop_spec` / `accessibility_spec` / `ui_test_spec` / `devx_spec`) と [SPEC.md](./SPEC.md) の整合
-* [x] GitHub Actions `Lint Docs` (`docs-lint.yml`)、`Swift Quality` (`swift-quality.yml` / `lint-swift`)
+* [x] GitHub Actions 四ワークフロー (`docs-lint` / `swift-quality` / `swift-test` / `record-ui-snapshots`) — [SPEC_CICD.md §1.3](./SPEC_CICD.md)
 * [x] 見出しタグ規約と `npm run docs:heading-tags`
 
 ### コア Source List (Must) `{@status:s-status-core}`
@@ -89,20 +89,21 @@
 * [x] macOS `.listStyle(.sidebar)` と `AppKitBridge`
 * [x] iPadOS `.listStyle(.insetGrouped)` と `iPadOptimizations` (定数)
 * [x] `en` / `ja` / `Base` の `Localizable.strings`
-* [x] `SampleApp` (macOS) と XcodeGen `project.yml` (Periphery スキーム、`defaultConfig: Release`)
+* [x] `SampleApp` (macOS) と XcodeGen `project.yml` (Periphery スキーム、`lint-periphery.sh`、`defaultConfig: Release`)
 
 ### CI、ユニットテスト `{@status:s-ci-status-quality-unit}`
 
 正本: [SPEC_CICD.md](./SPEC_CICD.md)
 
 * [x] Workflow `Swift Test` (`test-macos` / `test-ios` 並列、`test-macos` 末尾で release ビルド)
-* [x] Workflow `Swift Quality` (`swift-quality.yml` / `lint-swift` → `npm run lint:swift`)
+* [x] Workflow `Swift Quality` (`swift-quality.yml` / `lint-swift` → `lint:swift` に DocC 含む)
 * [x] `./scripts/test-local.sh` / `npm run test:local`
 * [x] `SourceItemTests` / `SelectionManagerTests` / `SourceListServiceTests`
-* [x] `npm run lint:docs`
-* [x] `npm run lint:swift` (SwiftLint / SwiftFormat / Periphery)
-* [x] `npm run swift:ncu` / `swift:ncu:update` / `swift:install` ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.2)
-* [x] `npm run build:release` / `scripts/build-release.sh` — Release Framework → `build/DerivedData` ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.1)
+* [x] `npm run lint:docs` (`lint-docs.sh` — DocC カタログ textlint。Ubuntu CI は textlint のみ)
+* [x] `npm run lint:swift` (SwiftLint / SwiftFormat / DocC / `lint-periphery.sh`)
+* [x] タグ前ゲート `release:before-tag-push` ほか `release:*` / `version:*` ([SPEC_CICD.md §3.8.3](./SPEC_CICD.md))
+* [x] `npm run swift:ncu*` / `swift:pin-diff` (`swift-deps.sh` — `v` 付き Git tag 対応。§3.8.2)
+* [x] `npm run build:release` / `scripts/build-release.sh` — Release Framework → `build/DerivedData` (§3.8.1)
 * [x] Codecov 送信 (macOS / iOS、`fail_ci_if_error: false` は iOS 側)
 
 ### ドラッグ & ドロップ `{@status:s-status-dnd}`
@@ -127,9 +128,9 @@
 
 正本: [devx_spec.md](./devx_spec.md)
 
-* [x] README (導入、API 要約)
+* [x] README (導入、API 要約、品質チェック npm)
 * [x] 主要 API のコードコメント
-* [x] DocC 形式の API Reference (`S2JSourceList.docc`、`npm run docs:docc`)
+* [x] DocC 形式の API Reference (`S2JSourceList.docc`、`docs:docc`、`lint:docs` / `lint:swift` で生成検証)
 * [x] Xcode Preview 用 `Preview Content` (`Sources/.../Preview Content/`)
 
 ### アクセシビリティ拡張 `{@status:s-status-a11y}`
@@ -149,16 +150,16 @@
 | G1 | Command+クリック / Shift 範囲選択 | [selection_spec §2.3](./selection_spec.md) 将来検討 |
 | G2 | iPad 編集モード (Edit mode) による複数選択 UI | 現状はタップトグルのみ |
 | G3 | `Assets.xcassets` | SF Symbols 中心で当面不要の可能性 |
-| G4 | Xcode Archive / Notarize のリリース自動化 | Artifacts は CI で生成済み |
+| G4 | Xcode Archive / Notarize の配布自動化 | §3.8.3のタグ前 npm ゲート、`build:release` は実装済み。Notarize 等は未 |
 | G5 | GitHub Actions `workflow_dispatch` 手動起動 | runner 枯渇時の運用改善 ([SPEC_CICD.md §8](./SPEC_CICD.md)) |
 
-**補足:** 上表 [スナップショット](#status-s-h005) の要約は [SPEC.md §11.4](./SPEC.md) のカテゴリー加重。本チェックリストは上記§の機械的な `[x]` 比率 (**41/41**) を正本とします。
+**補足:** 上表 [スナップショット](#status-s-h005) の要約は [SPEC.md §11.4](./SPEC.md) のカテゴリー加重。本チェックリストは上記§の機械的な `[x]` 比率 (**45/45**) を正本とします。
 
 ---
 
 ## スナップショット (カテゴリー別) `{@status:s-h005}`
 
-[SPEC.md §11.4](./SPEC.md) と同期した要約 (2026-11-22時点)。完了条件の機械集計は [§100% チェックリスト](#status-s100) を参照。
+[SPEC.md §11.4](./SPEC.md) と同期した要約 (2026-12-18時点)。完了条件の機械集計は [§100% チェックリスト](#status-s100) を参照。
 
 | カテゴリー | 完了率 | 状態 |
 | --- | --- | --- |
@@ -167,8 +168,8 @@
 | データモデル・サービス | 100% | `SourceItem` / `SourceListService` / `SelectionManager` |
 | リソース (Localizable) | 50% | `Assets.xcassets` 未 |
 | テスト (UT / UI / Snapshot) | 100% | UT + フロー UT + Snapshot + 行カバレッジ70% ゲート |
-| CI/CD | 75% | `docs-lint` / `swift-quality` / `swift-test` (2ジョブ) / `record-ui-snapshots`。Notarize 等は未 |
-| ドキュメント | 100% | README + `docs/` + DocC + Preview |
+| CI/CD | 85% | 4ワークフロー、ローカル npm ゲート、手動タグリリース運用。Archive / Notarize 自動化は未 ([SPEC.md §11.4](./SPEC.md)) |
+| ドキュメント | 100% | README + `docs/` + DocC + Preview + `lint-docs` |
 | アクセシビリティ | 100% | VoiceOver / キーボード / Dynamic Type |
 | **全体 (概算)** | **100%** | チェックリスト全項目完了 |
 
@@ -183,9 +184,10 @@
 | インラインリネーム | ✅ | `InlineEditorView` |
 | コンテキストメニュー | ✅ | デフォルト + ビルダ |
 | ドラッグ & ドロップ | ✅ | `allowsDragAndDrop` + `moveItem` / `itemsMoved` |
-| SampleApp (macOS) | ✅ | Periphery 用スキーム |
-| GitHub Actions `Swift Test` | ✅ | `test-macos` → `test-ios` 直列 |
+| SampleApp (macOS) | ✅ | Periphery (`lint-periphery.sh`) |
+| GitHub Actions `Swift Test` | ✅ | `test-macos` と `test-ios` 並列 (§1.4) |
 | 見出しタグ (`{@doc:slug}`) | ✅ | [specs.md §見出しタグ](./specs.md) |
+| タグリリース (手動) | ✅ | `npm run release:*` / `version:sync`、GitHub Release `v` 付き title (§3.8.3) |
 
 ---
 
@@ -193,16 +195,12 @@
 
 | 版 | 内容 |
 | --- | --- |
-| 2.0.13 | CI 直列化、リリースビルドを `test-ios` 末尾に |
-| 2.0.14 | 行選択の二重タップ回避 ([#10](https://github.com/stein2nd/s2j-source-list/issues/10))、仕様と実装の同期 |
-| 2.0.15 | `docs/status.md` 追加、見出しタグ、`docs:heading-tags` |
-| 2.0.16 | `status.md` 100% 完了条件チェックリスト、README 見出しタグ、`docs-linter` 1.0.34 |
-| 2.0.17 | ドラッグ & ドロップ本実装 (`moveItem` / `itemsMoved`)、仕様同期 |
-| 2.0.18 | アクセシビリティ拡張 (キーボード / Dynamic Type / VoiceOver)、`accessibility_spec.md` |
-| 2.0.19 | UI / スナップショットテスト、カバレッジ70% ゲート、DocC、Preview Content |
-| 2.0.20 | スナップショット CI 安定化 (許容精度、SPM `exclude`) |
-| 2.0.21 | 仕様同期・チェックリスト **41/41** |
 | 2.0.22 | スナップショット `macos-26` 正本、`project.yml` + SnapshotTesting、lcov カバレッジ |
+| 2.0.28 | `build-release.sh` / `npm run build:release`、`project.yml` Release デフォルト |
+| 2.0.29 | `swift-quality.yml` 分離、`swift-deps.sh` / `swift:ncu*` |
+| 2.0.30 | `lint-periphery.sh`、依存なしリポ向け `swift-deps` 特例 |
+| 2.0.31 | リリース npm (`release:*` / `version:*`)、`lint-docs.sh`・`lint:swift` 内 DocC |
+| 2.0.32 | `swift-deps` の `v` 付き tag 対応、仕様同期、GitHub Release 表記統一 (CHANGELOG 参照) |
 
 ---
 
@@ -215,8 +213,10 @@
 | ドラッグ & ドロップ本実装 | 済 | [drag_drop_spec](./drag_drop_spec.md) |
 | UI / Snapshot テスト | 済 | [ui_test_spec.md](./ui_test_spec.md) |
 | Preview Content | 済 | [devx_spec.md](./devx_spec.md) |
-| DocC API Reference | 済 | `S2JSourceList.docc` / `docs:docc` |
+| DocC API Reference | 済 | `S2JSourceList.docc` / `docs:docc` / 品質ゲート |
 | テスト・カバレッジ70% 目標 | 済 | macOS CI で `check-coverage.sh` |
+| SPM ライブラリ向けタグ前 npm 運用 | 済 | [SPEC_CICD.md §3.8.3](./SPEC_CICD.md) |
+| Archive / Notarize 自動化 | 未 | [SPEC.md §12.2](./SPEC.md) |
 
 ---
 
@@ -226,12 +226,12 @@
 | --- | --- |
 | ローカル (macOS + 任意 iOS) | `npm run test:local` / `./scripts/test-local.sh` |
 | 行カバレッジ70% ゲート | `npm run test:coverage` / `./scripts/check-coverage.sh` |
-| CI | GitHub Actions `Lint Docs`、`Swift Quality`、`Swift Test` |
-| Swift 品質 | `npm run lint:swift` |
-| SPM 依存 | `npm run swift:ncu` / `swift:ncu:update` / `swift:install` ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.2) |
-| Release Framework (XcodeGen) | `npm run build:release` / `./scripts/build-release.sh` |
-| タグリリース運用 | `npm run version:sync`、`release:before-tag-push` ほか ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.3) |
-| ドキュメント | `npm run lint:docs` (DocC カタログ md + macOS で DocC 生成) |
+| CI | `Lint Docs` / `Swift Quality` / `Swift Test` / `record-ui-snapshots` (手動) |
+| Swift 品質 | `npm run lint:swift` (SwiftLint → SwiftFormat → DocC → Periphery) |
+| SPM 依存 | `npm run swift:ncu` / `swift:ncu:update` / `swift:install` / `swift:pin-diff` (§3.8.2) |
+| Release Framework (XcodeGen) | `npm run build:release` / `./scripts/build-release.sh` (§3.8.1) |
+| タグリリース運用 | `release:after-spm-update` → commit → `release:before-tag-push` → tag `vX.Y.Z` (§3.8.3) |
+| ドキュメント | `npm run lint:docs` (`lint-docs.sh`。macOS で DocC 生成検証) |
 | DocC (HTML) | `npm run docs:docc` / `lint:swift` 内 / `./scripts/build-docc.sh` |
 
 ## 関連 `{@status:s-h009}`

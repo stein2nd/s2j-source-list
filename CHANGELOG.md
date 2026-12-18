@@ -2,9 +2,18 @@
 
 ## unreleased
 
+## 2.0.32 - 2026-12-18
+
+### Fixed
+
+* `scripts/swift-deps.sh`: `v` 付き Git tag を latest 判定に含める。`swift:ncu:update` は `Package.swift` の `from:` に v なしで反映。`branch:` 依存の latest tag 表示を整理
+
 ### Changed
 
-* `SPEC_CICD.md` §3.8.3 / `release-milestones.sh`: GitHub Release の `--title` をタグと同じ `vX.Y.Z` にする旨を明記
+* `release-milestones.sh` / 仕様 (§3.8.3): GitHub Release の `--title` を tag と同じ `vX.Y.Z` にする運用を明記 (公開済み Release タイトルも `v` 付きに統一)
+* 仕様・運用ドキュメント: `swift-deps` (`xcrun swift`、reset 続行含む。§3.8.2)、`lint-docs.sh`、DocC 品質ゲート (§3.8)、リリース npm (§3.8.3) — `SPEC_CICD.md`、`SPEC.md`、`status.md`、`architecture.md`
+* `README.md` / DocC `GettingStarted.md` — SPM `from:` を v2.0.31→ v2.0.32に更新
+* `package.json` / `package-lock.json` / `project.yml` — バージョン **2.0.32** (公開 API 変更なし)
 
 ## 2.0.31 - 2026-12-18
 
@@ -16,7 +25,7 @@
 ### Changed
 
 * `lint:docs`: `scripts/lint-docs.sh`: DocC カタログ Markdown を textlint 対象に追加し、Swift あり環境では `docs:docc` 生成を同ゲートで検証
-* `lint:swift`: SwiftFormat 後・ Periphery 前に `docs:docc` を追加 (CI `swift-quality`)
+* `lint:swift`: SwiftFormat 後、Periphery 前に `docs:docc` を追加 (CI `swift-quality`)
 * `README.md` / DocC `GettingStarted.md` — SPM `from:` を v2.0.30→ v2.0.31に更新
 * DocC: `SourceItem` パラメータ文書、カタログのシンボルリンク整合
 * `package.json` / `package-lock.json` — バージョン **2.0.31**

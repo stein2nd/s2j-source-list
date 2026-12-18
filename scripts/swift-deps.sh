@@ -17,6 +17,9 @@
 #
 # Package.swift に .package( が無いリポでは check は終了コード 0、install は Package.resolved なしで完了
 # (s2j-maintenance-store 等。詳細は Cozy Brew docs/dependency_updates.md の check / install 節)
+#
+# check / update の tag: git の vX.Y.Z と X.Y.Z の両方を SemVer 比較。update は Package.swift from: に v なしで書く。
+# branch: 指定は check で main 先端と pin を比較し、update では manifest を変更しない。
 
 set -euo pipefail
 
@@ -113,7 +116,8 @@ def latest_tag(url: str) -> str:
         if len(parts) < 2 or parts[1].endswith("^{}"):
             continue
         tag = parts[1].removeprefix("refs/tags/")
-        if re.match(r"^\d+\.\d+\.\d+", tag):
+        # v2.0.31 / 2.0.31 の両方 (S2J リポは Git tag を v 付きに統一)
+        if re.match(r"^v?\d+\.\d+\.\d+", tag):
             tags.append(tag)
     if not tags:
         return ""
@@ -145,14 +149,14 @@ for url, branch in branch_deps:
     if not remote:
         print(f"? {identity}: remote {branch} を取得できません ({url})")
         continue
+    tag = latest_tag(url)
     if current != remote:
         outdated = True
         print(f"↑ {identity}: {current[:7]} → {remote[:7]} ({branch})")
-        tag = latest_tag(url)
-        if tag:
-            print(f"  latest tag: {tag}")
     else:
         print(f"✓ {identity}: {current[:7]} ({branch} は最新)")
+    if tag:
+        print(f"  latest tag: {tag}")
 
 for url, req in from_deps:
     identity = url.rstrip("/").rsplit("/", 1)[-1].removesuffix(".git")
@@ -191,12 +195,19 @@ def latest_tag(url: str) -> str:
         if len(parts) < 2 or parts[1].endswith("^{}"):
             continue
         tag = parts[1].removeprefix("refs/tags/")
-        if re.match(r"^\d+\.\d+\.\d+", tag):
+        if re.match(r"^v?\d+\.\d+\.\d+", tag):
             tags.append(tag)
     if not tags:
         return ""
-    tags.sort(key=lambda t: [int(x) for x in re.findall(r"\d+", t)])
-    return tags[-1]
+
+    def semver_parts(t: str):
+        m = re.match(r"^v?(\d+\.\d+\.\d+)", t)
+        return [int(x) for x in m.group(1).split(".")] if m else [0]
+
+    tags.sort(key=semver_parts)
+    best = tags[-1]
+    # Package.swift の from: は v なし SemVer が慣例
+    return re.sub(r"^v", "", best)
 
 def cmp(a: str, b: str) -> int:
     pa = [int(x) for x in re.findall(r"\d+", a)]
