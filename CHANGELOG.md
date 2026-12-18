@@ -2,6 +2,10 @@
 
 ## unreleased
 
+### Changed
+
+* `SPEC_CICD.md` §3.8.3 / `release-milestones.sh`: GitHub Release の `--title` をタグと同じ `vX.Y.Z` にする旨を明記
+
 ## 2.0.31 - 2026-12-18
 
 ### Added

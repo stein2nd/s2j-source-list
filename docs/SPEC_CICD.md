@@ -435,6 +435,8 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 
 **タグ前にコミットする追跡パス** ( [`release-commit-lib.sh`](../scripts/release-commit-lib.sh) ): 典型的に `project.yml`、`package.json`、`CHANGELOG.md`、`Package.resolved` (および README / DocC の SPM `from:` など)。`.xcodeproj` は `.gitignore` のため対象外。
 
+**GitHub Release 表記:** タグは `vX.Y.Z`。`gh release create` の `--title` も **`vX.Y.Z`** とし、[About Window](https://github.com/stein2nd/s2j-about-window/releases) など他 S2J リポの Releases 一覧と揃える (`--title "2.0.31"` のように v 無しにしない)。
+
 ### 3.9. CI/CD との整合性 `{@spec-cicd:s3-9}`
 
 * **macOS テスト**: `swift test --enable-code-coverage` を実行 (CI/CD と同じ)

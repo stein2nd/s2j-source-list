@@ -84,7 +84,9 @@ case "$milestone" in
     run_npm swift:ncu
     run_npm lint:docs
     "$ROOT/scripts/check-release-working-tree.sh" --require-clean
-    echo "OK: CHANGELOG.md 追記・コミット・tag v\$(node -p \"require('./package.json').version\") を忘れずに。"
+    ver="$(node -p "require('$ROOT/package.json').version")"
+    echo "OK: CHANGELOG.md 追記・コミット・tag v${ver} を忘れずに。"
+    echo "    GitHub Release: gh release create v${ver} --title \"v${ver}\" … (title は tag と同じ v 付き。About Window 等と表記を揃える)"
     if has_ack_config && [[ -f "$ROOT/scripts/package-release-zip.sh" ]]; then
       echo "    gh release create のあと npm run release:upload-github-asset で .app zip を添付します。"
     fi
