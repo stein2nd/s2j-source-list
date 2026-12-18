@@ -4,12 +4,19 @@
 
 ## 2.0.29 - 2026-12-17
 
+### Fixed
+
+* `scripts/swift-deps.sh`: Maintenance Store 横展開: 外部 `.package` なしリポ向け `check` / `install`
+
 ### Added
 
 * `.github/workflows/swift-quality.yml`: ジョブ `lint-swift` (ライブラリのため `version-check` なし。[S2J About Window](https://github.com/stein2nd/s2j-about-window) 横展開)
 * `scripts/swift-deps.sh` と `npm run swift:ncu` / `swift:ncu:update` / `swift:install` (Cozy Brew / About Window と同一実装: `xcrun swift`、Xcode 同期、reset 失敗時続行、`SWIFT_DEPS_SKIP_RESET`)
 
 ### Changed
+
+* `docs/SPEC_CICD.md` §3.8.2、`docs/architecture.md`: 外部 `.package` なしリポ向け `swift:ncu` / `swift:install` を明記
+* `scripts/swift-deps.sh`: 先頭コメントに上記特例を追記
 
 * `Package.swift` / `Package.resolved` — テスト依存 `swift-snapshot-testing` **1.18.0→1.19.7**
 * `package.json` — バージョン **2.0.29**
