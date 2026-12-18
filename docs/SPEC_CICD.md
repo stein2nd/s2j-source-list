@@ -378,7 +378,7 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 | `npm run xcode:generate` | `xcodegen generate` |
 | `npm run lint:swiftlint` | `Sources` / `Tests` / `Package.swift` |
 | `npm run lint:swiftformat` | `.swiftformat` に従うフォーマット検査 |
-| `npm run lint:periphery` | `.periphery.yml` の **SampleApp** スキームで未使用コード検出 |
+| `npm run lint:periphery` | [`scripts/lint-periphery.sh`](../scripts/lint-periphery.sh) → `periphery scan --strict` (Xcode toolchain 固定。`.periphery.yml` の **SampleApp** スキーム) |
 | `npm run format:swift` | SwiftFormat で自動整形 |
 | `npm run lint:build` / `analyze:swift` | `S2JSourceList-macOS` スキームのビルド / 静的解析 (Xcode デフォルト DerivedData、`CODE_SIGNING_ALLOWED=NO`) |
 | `npm run build:release` | `scripts/build-release.sh` — 同スキームを **Release** で `build/DerivedData` に出力 |
@@ -389,6 +389,8 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 | `npm run swift:ncu` / `swift:ncu:update` / `swift:install` | SPM 依存の確認・更新 (`scripts/swift-deps.sh`。§3.8.2) |
 
 設定ファイル: `.swiftlint.yml`、`.swiftformat`、`.swift-version`、`.periphery.yml`。
+
+**Periphery と swiftly (ローカル):** コンパイラの正本は **Xcode**。`lint:periphery` は `scripts/lint-periphery.sh` で toolchain / IndexStore を固定 (swiftly の PATH 衝突を回避。CI `swift-quality.yml` と同型)。シェルは `.zprofile` → `.zshrc` でそろえ、`.zshrc` 末尾で Xcode toolchain を PATH 先頭に (詳細は [S2J Cozy Brew `dependency_updates.md`](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) Periphery 節)。**リポ内の `swiftly use` は `.swift-version` を書き換える**ので注意。
 
 `project.yml` の `options.defaultConfig: Release` により、`-configuration` 未指定の `xcodebuild` (`lint:build` / `analyze:swift` 等) は **Release** を選びます。DerivedData は Xcode デフォルトです。リポジトリ直下 `build/DerivedData` に Framework を固定出力するのは §3.8.1の `build:release` です。
 
@@ -403,7 +405,7 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 [Cozy Brew dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) § SPM と同型。
 
 * **本リポ:** `Package.swift` にテスト用 `swift-snapshot-testing` の `.package` がある。`swift:ncu` は更新候補があれば終了コード **1**
-* `swift:ncu:update`: `from:` を tag へ上げてからクリーン resolve (本リポは `swift-snapshot-testing` の `from:` のみ)
+* `swift:ncu:update`: `from:` を tag に上げてからクリーン resolve (本リポは `swift-snapshot-testing` の `from:` のみ)
 * `swift:install`: クリーン resolve、取得。`update` / `install` 後は `project.yml` の `name` から Xcode 側 `Package.resolved` をコピー (`.xcodeproj` 未生成時はスキップ)
 * ツールチェーンは `xcrun swift`。`.build` 使用中は reset を事前スキップし、reset 失敗時も `update` は続行
 * `SWIFT_DEPS_SKIP_RESET` / `SWIFT_DEPS_VERBOSE`: 正本は上記 Cozy Brew § SPM

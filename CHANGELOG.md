@@ -2,31 +2,40 @@
 
 ## unreleased
 
-## 2.0.29 - 2026-12-17
+## 2.0.30 - 2026-12-18
 
 ### Fixed
 
-* `scripts/swift-deps.sh`: Maintenance Store 横展開: 外部 `.package` なしリポ向け `check` / `install`
+* `scripts/swift-deps.sh`: 外部 `.package` なしリポ向け `check` / `install` (Maintenance Store 横展開)
 
 ### Added
 
-* `.github/workflows/swift-quality.yml`: ジョブ `lint-swift` (ライブラリのため `version-check` なし。[S2J About Window](https://github.com/stein2nd/s2j-about-window) 横展開)
-* `scripts/swift-deps.sh` と `npm run swift:ncu` / `swift:ncu:update` / `swift:install` (Cozy Brew / About Window と同一実装: `xcrun swift`、Xcode 同期、reset 失敗時続行、`SWIFT_DEPS_SKIP_RESET`)
+* `scripts/lint-periphery.sh`: Xcode toolchain / IndexStore 固定の `periphery scan` (`npm run lint:periphery`、CI `swift-quality` 同型)
 
 ### Changed
 
-* `docs/SPEC_CICD.md` §3.8.2、`docs/architecture.md`: 外部 `.package` なしリポ向け `swift:ncu` / `swift:install` を明記
-* `scripts/swift-deps.sh`: 先頭コメントに上記特例を追記
+* `package.json` — バージョン **2.0.30**、`lint:periphery` を `scripts/lint-periphery.sh` に切替 (swiftly PATH 衝突回避)
+* `package-lock.json` — 上記バージョン同期
+* `README.md` / DocC `GettingStarted.md` — SPM `from:` を v2.0.29→ v2.0.30に更新
+* `docs/SPEC_CICD.md` §3.8 / §3.8.2、`docs/architecture.md` — Periphery ローカル運用と `swift-deps` 依存なしリポ向け挙動を追記
+
+## 2.0.29 - 2026-12-17
+
+### Added
+
+* `.github/workflows/swift-quality.yml` — ジョブ `lint-swift` (ライブラリのため `version-check` なし。[S2J About Window](https://github.com/stein2nd/s2j-about-window) 横展開)
+* `scripts/swift-deps.sh` と `npm run swift:ncu` / `swift:ncu:update` / `swift:install` (Cozy Brew / About Window 同型)
+
+### Changed
 
 * `Package.swift` / `Package.resolved` — テスト依存 `swift-snapshot-testing` **1.18.0→1.19.7**
 * `package.json` — バージョン **2.0.29**
 * `package-lock.json` — 上記バージョン同期
-* `README.md` / DocC `GettingStarted.md` — `Package.swift` 依存指定を v2.0.28→ v2.0.29に更新
+* `README.md` / DocC `GettingStarted.md` — SPM `from:` を v2.0.28→ v2.0.29に更新
 * `LICENSE` — 対話モードの copyright 表示例をプロジェクト名・作者に合わせる
-* `scripts/swift-deps.sh`: 他 S2J リポと同一実装に更新 ([dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) 正本)
-* `record-ui-snapshots.yml`: ジョブ名 **`record`** → **`record-macos`**、artifact を **`ui-snapshot-references`** に統一
-* 仕様・運用ドキュメント: 4ワークフロー構成、`swift:ncu*`、`record-macos`/`ui-snapshot-references` (`SPEC_CICD` §1.3〜1.6、§3.8.2ほか)
-* `SourceListSnapshotTests.swift`: 参照 PNG 正本コメントを `record-macos` / `ui-snapshot-references` に同期
+* `record-ui-snapshots.yml` — ジョブ **`record-macos`**、artifact **`ui-snapshot-references`**
+* 仕様・運用ドキュメント —4ワークフロー、`swift:ncu*`、`record-macos` (`SPEC_CICD` §1.3〜1.6、§3.8.2ほか)
+* `SourceListSnapshotTests.swift` — 参照 PNG 正本コメントを CI 記録ジョブ名に同期
 
 ## 2.0.28 - 2026-12-16
 
