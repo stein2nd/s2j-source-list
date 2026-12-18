@@ -69,6 +69,7 @@ public struct SourceItem: Identifiable, Equatable, Hashable {
      * - Parameter isEditable: アイテムが編集可能かどうか
      * - Parameter isSelectable: アイテムが選択可能かどうか
      * - Parameter metadata: アイテムのメタデータ
+     * - Parameter isExpanded: アイテムが展開されているかどうか
      */
     public init(
         id: UUID = UUID(),

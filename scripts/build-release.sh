@@ -6,6 +6,8 @@
 #   ./scripts/build-release.sh
 #   ./scripts/build-release.sh --clean
 #
+# 成功後: refresh-committed-xcodeproj.sh で project.yml から .xcodeproj を再生成 (存在すれば)。
+#
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -63,6 +65,10 @@ xcodebuild build \
   -destination 'platform=macOS' \
   -derivedDataPath "$DERIVED_DATA" \
   CODE_SIGNING_ALLOWED=NO
+
+if [[ -f "$ROOT/scripts/refresh-committed-xcodeproj.sh" ]]; then
+  "$ROOT/scripts/refresh-committed-xcodeproj.sh"
+fi
 
 if [[ ! -d "$PRODUCT_PATH" ]]; then
   echo "エラー: Framework が見つかりません: $PRODUCT_PATH" >&2

@@ -141,9 +141,10 @@
 │　├─ swift-test.yml  # Swift テスト・カバレッジ (✅)
 │　└─ record-ui-snapshots.yml  # UI 参照 PNG 再記録 (`record-macos`、`workflow_dispatch`) (✅)
 ├┬─ scripts/
-│├─ test-local.sh  # ローカル CI 相当テスト (✅)
-│├─ build-release.sh  # Release Framework → build/DerivedData (`npm run build:release`)
-│└─ swift-deps.sh  # SPM 依存 ncu 相当 (`swift:ncu*` — [SPEC_CICD.md](./SPEC_CICD.md) §3.8.2)
+│├─ test-local.sh  # ローカル CI 相当 (`npm run test:local`) (✅)
+│├─ build-release.sh / lint-periphery.sh  # Release Framework / Periphery (§3.8 / §3.8.1)
+│├─ swift-deps.sh / spm-pin-diff.sh  # SPM 依存 (`swift:ncu*`、`swift:pin-diff` — §3.8.2)
+│└─ release-milestones.sh, sync-package-version.mjs, refresh-committed-xcodeproj.sh ほか  # リリース運用 (§3.8.3)
 ├┬─ tools/docs-linter/  # (任意) Docs Linter サブモジュール。通常は npm の `@s2j/docs-linter` を使用
 ├┬─ Sources/
 │└┬─ S2JSourceList/  # メイン・ソースコード
@@ -362,7 +363,7 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
     * `swift-quality.yml`: `npm run lint:swift` (`lint-swift`) (✅)
     * `swift-test.yml`: macOS / iOS テスト・カバレッジ、Release ビルド (✅)
     * `record-ui-snapshots.yml`: 参照 PNG 記録 (`record-macos`、`workflow_dispatch`) (✅)
-    * ローカル: `scripts/test-local.sh`、`npm run lint:swift`、`npm run swift:ncu*` (§3.8、§3.8.2)
+    * ローカル: `scripts/test-local.sh`、`npm run lint:swift`、`npm run swift:ncu*` (§3.8、§3.8.2)、リリース運用 `npm run release:*` / `version:sync` (§3.8.3)
 
 **実装状況**: ✅ **完全実装済み** — 上記ワークフローは実装済み。リリース自動化 (Notarize 等) は未実装です。
 

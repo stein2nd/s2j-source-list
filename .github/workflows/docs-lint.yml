@@ -30,4 +30,5 @@ jobs:
         run: npm ci
 
       - name: Run Docs Linter
+        # Ubuntu: textlint のみ (DocC 生成は lint-docs.sh がスキップ)。DocC は swift-quality の lint:swift で検証。
         run: npm run lint:docs

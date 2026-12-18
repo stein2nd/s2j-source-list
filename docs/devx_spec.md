@@ -20,6 +20,7 @@ README / コードコメントに加え、DocC API Reference と Xcode Preview �
 * カタログ名: `S2JSourceList` (ターゲット名と一致)。
 * ランディング: `S2JSourceList.md`、入門: `GettingStarted.md`。
 * ローカル HTML 出力: `.build/docs/S2JSourceList/` (`scripts/build-docc.sh`)。
+* 品質ゲート: `npm run lint:docs` が DocC カタログ Markdown を textlint し、macOS 等では同コマンド内で DocC 生成も検証。`npm run lint:swift` でも Swift 整形後に `docs:docc` を実行 (`swift-quality.yml`)。
 
 ## 4. Xcode Preview `{@devx:s4}`
 
@@ -44,5 +45,5 @@ README / コードコメントに加え、DocC API Reference と Xcode Preview �
 
 * 実装状況: [status.md](./status.md) §ドキュメント・開発体験
 * アーキテクチャー: [architecture.md](./architecture.md)
-* CI / npm スクリプト: [SPEC_CICD.md](./SPEC_CICD.md) §1.3 / §3.8 / §3.8.1 / §3.8.2 / §4.1.1
+* CI / npm スクリプト: [SPEC_CICD.md](./SPEC_CICD.md) §1.3 / §3.8〜§3.8.3 / §4.1.1
 * 仕様索引: [specs.md](./specs.md)

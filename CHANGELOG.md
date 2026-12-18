@@ -2,6 +2,25 @@
 
 ## unreleased
 
+## 2.0.31 - 2026-12-18
+
+### Added
+
+* リリース運用: `sync-package-version.mjs`、`release-milestones.sh`、`refresh-committed-xcodeproj.sh`、`check-release-working-tree.sh`、`spm-pin-diff.sh`、`release-commit-lib.sh` (Cozy Brew / About Window 横展開。ライブラリ向け Ack なし)
+* `package.json`: `version:*`、`release:*`、`swift:pin-diff`、`swift:update` / `swift:resolve` / `swift:show-deps`
+
+### Changed
+
+* `lint:docs`: `scripts/lint-docs.sh`: DocC カタログ Markdown を textlint 対象に追加し、Swift あり環境では `docs:docc` 生成を同ゲートで検証
+* `lint:swift`: SwiftFormat 後・ Periphery 前に `docs:docc` を追加 (CI `swift-quality`)
+* `README.md` / DocC `GettingStarted.md` — SPM `from:` を v2.0.30→ v2.0.31に更新
+* DocC: `SourceItem` パラメータ文書、カタログのシンボルリンク整合
+* `package.json` / `package-lock.json` — バージョン **2.0.31**
+* `project.yml`: 各ターゲット `MARKETING_VERSION` を **2.0.31** に同期 (`version:sync`)
+* `scripts/build-release.sh`: 成功後に `refresh-committed-xcodeproj.sh` を実行
+* `README.md`: 品質チェックに `version:sync` / `release:before-tag-push` を追記
+* 仕様・運用ドキュメント: リリース npm を `SPEC_CICD` §3.8.3ほかに反映 (`SPEC.md`、`architecture.md`、`devx_spec.md`、`status.md`)
+
 ## 2.0.30 - 2026-12-18
 
 ### Fixed

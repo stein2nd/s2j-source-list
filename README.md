@@ -82,7 +82,7 @@ Add the following to your `Package.swift` file.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/stein2nd/s2j-source-list.git", from: "2.0.30")
+    .package(url: "https://github.com/stein2nd/s2j-source-list.git", from: "2.0.31")
 ]
 ```
 
@@ -349,7 +349,7 @@ In repositories that contain `project.yml`, Xcode project generation is enabled 
 
 * **ユニットテスト** — モデル・サービス・ドラッグ & ドロップ / 検索 / キーボード等
 * **UI フロー** — `SourceListUserFlowTests` (選択・展開・リネーム・移動)
-* **スナップショット** — `SourceListSnapshotTests` は **GitHub Actions `macos-26` のみ**画像比較。ローカル `swift test` と iOS 実行時は XCTSkip (参照 PNG 正本は workflow **Record UI Snapshots**)
+* **スナップショット** — `SourceListSnapshotTests` は **GitHub Actions `macos-26` のみ** 画像比較。ローカル `swift test` と iOS 実行時は XCTSkip (参照 PNG 正本は workflow **Record UI Snapshots**)
 
 <!-- 
 Line coverage for `Sources/S2JSourceList` **70%** gate (lcov aggregation; same `scripts/check-coverage.sh` as CI):
@@ -368,13 +368,15 @@ Quality Check (Guidelines Before Committing):
 品質チェック (コミット前の目安):
 
 ```zsh
-npm run lint:swift   # SwiftLint + SwiftFormat + Periphery (including xcodegen); CI: swift-quality.yml
-npm run lint:docs    # README / CHANGELOG / docs
+npm run lint:swift   # SwiftLint + SwiftFormat + DocC + Periphery (including xcodegen); CI: swift-quality.yml
+npm run lint:docs    # README / CHANGELOG / docs / DocC カタログ (+ macOS で docs:docc 生成検証)
 npm run swift:ncu    # SPM dependency updates available? (exit 1 if any)
 npm run swift:ncu:update  # Bump Package.swift from: tags and reinstall
 npm run swift:install     # Clean resolve (npm install equivalent)
 npm run build:release        # Release Framework in build/DerivedData
 npm run build:release:clean  # Before doing the above, delete `build/DerivedData`
+npm run version:sync         # package.json version → project.yml (then xcodegen)
+npm run release:before-tag-push  # Pre-tag gate (version:check, swift:ncu, lint:docs, clean tree)
 ```
 
 <!-- 

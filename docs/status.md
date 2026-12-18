@@ -230,8 +230,9 @@
 | Swift 品質 | `npm run lint:swift` |
 | SPM 依存 | `npm run swift:ncu` / `swift:ncu:update` / `swift:install` ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.2) |
 | Release Framework (XcodeGen) | `npm run build:release` / `./scripts/build-release.sh` |
-| ドキュメント | `npm run lint:docs` |
-| DocC (HTML) | `npm run docs:docc` / `./scripts/build-docc.sh` |
+| タグリリース運用 | `npm run version:sync`、`release:before-tag-push` ほか ([SPEC_CICD.md](./SPEC_CICD.md) §3.8.3) |
+| ドキュメント | `npm run lint:docs` (DocC カタログ md + macOS で DocC 生成) |
+| DocC (HTML) | `npm run docs:docc` / `lint:swift` 内 / `./scripts/build-docc.sh` |
 
 ## 関連 `{@status:s-h009}`
 

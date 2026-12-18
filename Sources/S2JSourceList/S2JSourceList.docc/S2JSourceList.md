@@ -4,9 +4,9 @@ SwiftUI で階層型ソースリスト (サイドバー) を構築するライ�
 
 ## Overview
 
-`SidebarView` を中心に、項目モデル ``SourceItem``、データ供給 ``SourceListService``、選択 ``SelectionManager`` を組み合わせて macOS / iPadOS 向けのリスト UI を実装します。検索フィルター、インラインリネーム、ドラッグ & ドロップ、VoiceOver / キーボードナビゲーションをサポートします。
+`SidebarView` を中心に、項目モデル ``SourceItem``、データ供給 ``SourceListService``、選択 ``SelectionManager`` を組み合わせて macOS / iPadOS 向けのリスト UI を実装します。検索フィルター、インラインリネーム、ドラッグ & ドロップ、VoiceOver / キーボードナビゲーションをサポートします。macOS 向けは ``AppKitBridge``、iPadOS 向けは `iPadOptimizations` (iOS 専用ソース) が補助します。
 
-ホストアプリでは Swift Package として依存を追加し、`SourceListService` と `SelectionManager` を用意して ``SidebarView`` に渡します。
+ホスト・アプリケーションでは Swift Package として依存を追加し、`SourceListService` と `SelectionManager` を用意して ``SidebarView`` に渡します。
 
 ```swift
 import S2JSourceList
@@ -26,7 +26,7 @@ struct ContentView: View {
 }
 ```
 
-マークダウン仕様・CI はリポジトリの `docs/` (入口: [specs.md](https://github.com/stein2nd/s2j-source-list/blob/main/docs/specs.md)) を参照してください。
+マークダウン仕様、CI はリポジトリの `docs/` (入口: [specs.md](https://github.com/stein2nd/s2j-source-list/blob/main/docs/specs.md)) を参照してください。
 
 ## Topics
 
@@ -45,7 +45,6 @@ struct ContentView: View {
 ### Platform
 
 - ``AppKitBridge``
-- ``iPadOptimizations``
 
 ### Services and utilities
 

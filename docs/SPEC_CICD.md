@@ -374,7 +374,7 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 
 | スクリプト | 内容 |
 | --- | --- |
-| `npm run lint:swift` | `xcode:generate` → SwiftLint → SwiftFormat (lint) → Periphery (`--strict`) |
+| `npm run lint:swift` | `xcode:generate` → SwiftLint → SwiftFormat (lint) → `docs:docc` → Periphery (`--strict`) |
 | `npm run xcode:generate` | `xcodegen generate` |
 | `npm run lint:swiftlint` | `Sources` / `Tests` / `Package.swift` |
 | `npm run lint:swiftformat` | `.swiftformat` に従うフォーマット検査 |
@@ -383,9 +383,13 @@ v2.0.6リリース時点まで、Swift Test は **3ジョブ**構成でした。
 | `npm run lint:build` / `analyze:swift` | `S2JSourceList-macOS` スキームのビルド / 静的解析 (Xcode デフォルト DerivedData、`CODE_SIGNING_ALLOWED=NO`) |
 | `npm run build:release` | `scripts/build-release.sh` — 同スキームを **Release** で `build/DerivedData` に出力 |
 | `npm run build:release:clean` | 上記の前に `build/DerivedData` を削除 |
+| `npm run version:sync` / `version:check` | [`sync-package-version.mjs`](../scripts/sync-package-version.mjs) — `package.json` `version` ↔ `project.yml` |
+| `npm run release:*` / `swift:pin-diff` | [`release-milestones.sh`](../scripts/release-milestones.sh) / [`spm-pin-diff.sh`](../scripts/spm-pin-diff.sh) |
+| `npm run release:refresh-xcodeproj` / `release:check-commit-paths` | ビルド後の `xcodegen` 正規化とタグ前の `project.yml` / `Package.resolved` / CHANGELOG 差分確認 (`.xcodeproj` は Git 追跡外) |
 | `npm run test:coverage` | `scripts/check-coverage.sh` — 行カバレッジ70% ゲート ([ui_test_spec.md](./ui_test_spec.md)) |
 | `npm run docs:docc` | `scripts/build-docc.sh` — DocC HTML ([devx_spec.md](./devx_spec.md)) |
-| `npm run lint:docs` / `docs:heading-tags` | Markdown リンター、見出しタグ (`specs.md` 規約) |
+| `npm run lint:docs` | [`scripts/lint-docs.sh`](../scripts/lint-docs.sh) — textlint (README / CHANGELOG / `docs/` / `S2JSourceList.docc`)。Swift あり環境では続けて `docs:docc` で `.build/docs/S2JSourceList/` を生成検証。Ubuntu の `docs-lint.yml` は DocC をスキップ |
+| `docs:heading-tags` | 見出しタグ (`specs.md` 規約) |
 | `npm run swift:ncu` / `swift:ncu:update` / `swift:install` | SPM 依存の確認・更新 (`scripts/swift-deps.sh`。§3.8.2) |
 
 設定ファイル: `.swiftlint.yml`、`.swiftformat`、`.swift-version`、`.periphery.yml`。
@@ -400,6 +404,8 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 
 成果物: `build/DerivedData/Build/Products/Release/S2JSourceList.framework`。`DERIVED_DATA` で導出先を上書きできます。
 
+ビルド成功後は [`refresh-committed-xcodeproj.sh`](../scripts/refresh-committed-xcodeproj.sh) を呼び、`project.yml` から `.xcodeproj` を再生成します (本リポは `*.xcodeproj` を Git 追跡しないが、ローカル正規化と SPM 更新後の手順とそろえる)。
+
 #### 3.8.2. SPM 依存 (`swift-deps.sh`) `{@spec-cicd:s3-8-2}`
 
 [Cozy Brew dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) § SPM と同型。
@@ -410,6 +416,24 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 * ツールチェーンは `xcrun swift`。`.build` 使用中は reset を事前スキップし、reset 失敗時も `update` は続行
 * `SWIFT_DEPS_SKIP_RESET` / `SWIFT_DEPS_VERBOSE`: 正本は上記 Cozy Brew § SPM
 * **外部 `.package` なしリポ** (S2J 横展開、[s2j-maintenance-store](https://github.com/stein2nd/s2j-maintenance-store) 等): `Package.swift` に `.package(` がない場合、`swift:ncu` (`check`) は `Package.resolved` がなくても終了コード **0**。`swift:install` は `Package.resolved` を生成せず正常終了。挙動の正本は [Cozy Brew dependency_updates](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) の check / install 節
+* `swift:update` / `swift:resolve` / `swift:show-deps`: `swift package` の薄いラッパー。`swift:pin-diff` は `Package.resolved` の pin 差分表示 (Cursor 補助)
+
+#### 3.8.3. リリース・バージョン同期 (ライブラリ) `{@spec-cicd:s3-8-3}`
+
+[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / [About Window](https://github.com/stein2nd/s2j-about-window) 横展開。**本リポは SPM ライブラリ** のため `ack.config.json` はなく、`release-milestones.sh` の Ack / `upload-github-release` はスキップまたは未使用。配布成果物は §3.8.1の Release **Framework**。
+
+| npm | 実体 | 用途 |
+| --- | --- | --- |
+| `version:check` / `version:sync` / `version:bump-build` | [`sync-package-version.mjs`](../scripts/sync-package-version.mjs) | `package.json` `version` → `project.yml` 各ターゲットの `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` (`version:sync` 後に `xcodegen`) |
+| `release:after-spm-update` | [`release-milestones.sh`](../scripts/release-milestones.sh) | `swift:ncu` → `xcode:generate` → `lint:build` → `refresh-committed-xcodeproj` |
+| `release:before-release-build` | 同上 | `version:check` → `swift:ncu` (Release ビルド前) |
+| `release:build-distribution` / `release:after-release-build` | 同上 | `build:release` 後、コミット候補表示 (`check-release-working-tree --suggest`) |
+| `release:before-tag-push` | 同上 | `version:check` → `swift:ncu` → `lint:docs` → 追跡パスがクリーン (`--require-clean`) |
+| `release:refresh-xcodeproj` | [`refresh-committed-xcodeproj.sh`](../scripts/refresh-committed-xcodeproj.sh) | `project.yml` から XcodeGen 再生成 |
+| `release:check-commit-paths` | [`check-release-working-tree.sh`](../scripts/check-release-working-tree.sh) | タグ前の差分確認 (`--suggest` / `--require-clean`) |
+| `swift:pin-diff` | [`spm-pin-diff.sh`](../scripts/spm-pin-diff.sh) | `Package.resolved` の差分要約 |
+
+**タグ前にコミットする追跡パス** ( [`release-commit-lib.sh`](../scripts/release-commit-lib.sh) ): 典型的に `project.yml`、`package.json`、`CHANGELOG.md`、`Package.resolved` (および README / DocC の SPM `from:` など)。`.xcodeproj` は `.gitignore` のため対象外。
 
 ### 3.9. CI/CD との整合性 `{@spec-cicd:s3-9}`
 
@@ -432,6 +456,13 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 | `scripts/build-docc.sh` | シンボルグラフ生成 + `docc convert` → `.build/docs/S2JSourceList/` |
 | `scripts/build-release.sh` | `npm run build:release` / `build:release:clean`: Release Framework を `build/DerivedData` にビルド (§3.8.1) |
 | `scripts/swift-deps.sh` | `npm run swift:ncu` / `swift:ncu:update` / `swift:install`: SPM 依存 (§3.8.2) |
+| `scripts/lint-periphery.sh` | `npm run lint:periphery` (§3.8) |
+| `scripts/sync-package-version.mjs` | `version:check` / `version:sync` / `version:bump-build` (§3.8.3) |
+| `scripts/release-milestones.sh` | `npm run release:*` マイルストーン (§3.8.3) |
+| `scripts/refresh-committed-xcodeproj.sh` | `release:refresh-xcodeproj`、§3.8.1ビルド後 (§3.8.3) |
+| `scripts/check-release-working-tree.sh` | `release:check-commit-paths` (§3.8.3) |
+| `scripts/spm-pin-diff.sh` | `npm run swift:pin-diff` (§3.8.2) |
+| `scripts/release-commit-lib.sh` | 上記 release 系の共通関数 (`source` 専用。実装正本は [S2J Cozy Brew `release-commit-lib.sh`](https://github.com/stein2nd/s2j-cozy-brew/blob/main/scripts/release-commit-lib.sh)) |
 
 * **npm**: `npm run test:coverage` → `check-coverage.sh` (テスト実行込み)。`npm run docs:docc` → `build-docc.sh`。
 * **正本**: カバレッジは [ui_test_spec.md](./ui_test_spec.md)、DocC / Preview は [devx_spec.md](./devx_spec.md)。
