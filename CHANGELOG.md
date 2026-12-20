@@ -2,6 +2,15 @@
 
 ## unreleased
 
+## 2.0.33 - 2026-12-20
+
+### Changed
+
+* `lint:swift`: DocC の後、Periphery の前に `lint:build-index-for-periphery` を追加 (`scripts/build-index-for-periphery.sh`: Cozy Brew 横展開。Index Store を `xcodebuild` で生成)
+* `LICENSE`: GPL テンプレートの著作権プレースホルダを、著者名に置換
+* `README.md` / DocC `GettingStarted.md` — SPM `from:` を v2.0.32→ v2.0.33に更新
+* `package.json` / `package-lock.json` / `project.yml` — バージョン **2.0.33** (公開 API 変更なし)
+
 ## 2.0.32 - 2026-12-18
 
 ### Fixed
