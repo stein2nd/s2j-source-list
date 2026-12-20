@@ -2,6 +2,19 @@
 
 ## unreleased
 
+## 2.0.34 - 2026-12-20
+
+### Added
+
+* `scripts/sync-package-lock-version.mjs`: `package-lock.json` ルートのバージョンを `package.json` の `version` に追随 (Syft / Ack 向け)
+
+### Changed
+
+* `sync-package-version.mjs` / `npm run version:check`、`version:sync`: 上記 lock 同期を組み込み
+* `SPEC_CICD.md` §3.8.3: lock 追随の記載
+* `README.md` / DocC `GettingStarted.md` — SPM `from:` を v2.0.33→ v2.0.34に更新
+* `package.json` / `package-lock.json` / `project.yml`: バージョン **2.0.34** (公開 API 変更なし)
+
 ## 2.0.33 - 2026-12-20
 
 ### Changed

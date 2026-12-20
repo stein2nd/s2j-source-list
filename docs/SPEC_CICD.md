@@ -433,7 +433,7 @@ SPM の `swift build -c release` (`.build/release/`) に加え、XcodeGen 経由
 
 | npm | 実体 | 用途 |
 | --- | --- | --- |
-| `version:check` / `version:sync` / `version:bump-build` | [`sync-package-version.mjs`](../scripts/sync-package-version.mjs) | `package.json` `version` → `project.yml` 各ターゲットの `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` (`version:sync` 後に `xcodegen`) |
+| `version:check` / `version:sync` / `version:bump-build` | [`sync-package-version.mjs`](../scripts/sync-package-version.mjs) | `package.json` `version` → `project.yml` 各ターゲットの `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` (`version:sync` 後に `xcodegen`)。**`package-lock.json` ルートのバージョン** も [`sync-package-lock-version.mjs`](../scripts/sync-package-lock-version.mjs) で追随 |
 | `release:after-spm-update` | [`release-milestones.sh`](../scripts/release-milestones.sh) | `swift:ncu` → `xcode:generate` → `lint:build` → `refresh-committed-xcodeproj` |
 | `release:before-release-build` | 同上 | `version:check` → `swift:ncu` (Release ビルド前) |
 | `release:build-distribution` / `release:after-release-build` | 同上 | `build:release` 後、コミット候補表示 (`check-release-working-tree --suggest`) |
