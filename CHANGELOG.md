@@ -2,6 +2,14 @@
 
 ## unreleased
 
+## 2.0.35 - 2026-12-31
+
+### Changed
+
+* `devDependencies`: `@s2j/docs-linter` **1.0.40** → **1.0.44** (`package-lock.json` 更新)
+* `README.md` / DocC `GettingStarted.md` — SPM `from:` を v2.0.34→ v2.0.35に更新
+* `package.json` / `package-lock.json` / `project.yml`: バージョン **2.0.35** (公開 API 変更なし)
+
 ## 2.0.34 - 2026-12-20
 
 ### Added
